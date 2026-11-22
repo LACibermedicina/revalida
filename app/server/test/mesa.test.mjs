@@ -1,4 +1,4 @@
-// Mesa: estado saneado (favoritos/notas/dock) e mensagens diretas só entre colegas de sala, sem bloqueio. Postgres real.
+// Mesa: estado saneado (favoritos/notas/dock) e mensagens diretas entre membros da comunidade, sem bloqueio. Postgres real.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { criarApp, criarBanco, criarQ } from './ajuda.mjs';
@@ -35,14 +35,17 @@ test('estado é por usuário', async () => {
   assert.equal((await api('GET', '/api/mesa', b)).corpo.estado, null);
 });
 
-test('mensagens: só entre colegas de sala; lidas; bloqueio corta; limite de envio', async () => {
+test('mensagens: entre membros da comunidade; lidas; bloqueio corta; suspenso não', async () => {
   const a = await uid('Ana2'), b = await uid('Beto2'), c = await uid('Caio2');
-  assert.equal((await api('POST', `/api/mensagens/${b}`, a, { texto: 'oi' })).status, 403, 'sem sala em comum');
   await juntar(a, b);
   const col = (await api('GET', '/api/mesa/colegas', a)).corpo; assert.deepEqual(col.colegas.map((x) => x.nome), ['Beto2']);
   assert.equal((await api('POST', `/api/mensagens/${b}`, a, { texto: '  ' })).status, 400);
   assert.equal((await api('POST', `/api/mensagens/${b}`, a, { texto: 'Bora treinar amanhã?' })).status, 201);
-  assert.equal((await api('POST', `/api/mensagens/${c}`, a, { texto: 'oi' })).status, 403);
+  assert.equal((await api('POST', `/api/mensagens/${c}`, a, { texto: 'oi' })).status, 201, 'sem sala em comum também conversa');
+  assert.deepEqual((await api('GET', '/api/mesa/colegas', c)).corpo.colegas.map((x) => x.nome), ['Ana2'], 'quem recebeu vê a conversa');
+  assert.equal((await api('POST', `/api/mensagens/${a}`, a, { texto: 'eu' })).status, 403, 'não conversa consigo');
+  await q("update usuarios set suspenso_ate = now() + interval '1 day' where id = $1", [c]);
+  assert.equal((await api('POST', `/api/mensagens/${c}`, a, { texto: 'oi' })).status, 403, 'suspenso');
   const cb = (await api('GET', '/api/mesa/colegas', b)).corpo; assert.equal(cb.nao_lidas, 1); assert.equal(cb.colegas[0].nao_lidas, 1);
   const conv = (await api('GET', `/api/mensagens/${a}`, b)).corpo.itens; assert.equal(conv.length, 1); assert.equal(conv[0].minha, false);
   assert.equal((await api('GET', '/api/mesa/colegas', b)).corpo.nao_lidas, 0, 'abrir a conversa marca como lida');
@@ -51,7 +54,7 @@ test('mensagens: só entre colegas de sala; lidas; bloqueio corta; limite de env
   await q('insert into bloqueios (bloqueador_id, bloqueado_id) values ($1,$2)', [b, a]);
   assert.equal((await api('POST', `/api/mensagens/${b}`, a, { texto: 'x' })).status, 403);
   assert.equal((await api('GET', `/api/mensagens/${a}`, b)).status, 403);
-  assert.equal((await api('GET', '/api/mesa/colegas', a)).corpo.colegas.length, 0);
+  assert.ok(!(await api('GET', '/api/mesa/colegas', a)).corpo.colegas.some((x) => x.nome === 'Beto2'));
   assert.equal((await api('GET', '/api/mensagens/xx', a)).status, 400);
 });
 

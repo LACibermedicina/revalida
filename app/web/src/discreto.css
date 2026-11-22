@@ -402,3 +402,52 @@
 @keyframes hf-seta{to{transform:translateY(10px)}}
 @keyframes hf-seta-b{from{transform:rotate(180deg)}to{transform:rotate(180deg) translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.hf-anel,.hf-seta,.epi-canto,.epi-balao{animation:none}}
+
+/* ---------- Comunidade agora (online, ranking, chat e vídeo) ---------- */
+.ca{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ca-eu{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:linear-gradient(135deg,rgba(79,224,200,.22),rgba(106,180,255,.18))}
+.ca-pos{display:grid;place-items:center;min-width:52px;height:52px;border-radius:14px;background:#fff;font:800 1.25rem var(--display);color:var(--tinta,#15213A);box-shadow:0 3px 0 rgba(15,60,90,.12);line-height:1}
+.ca-pos small{display:block;font:600 .6rem var(--corpo);color:var(--suave);margin-top:2px}
+.ca-eu-num{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.ca-eu-num b{display:block;font:800 1rem var(--display);color:var(--tinta,#15213A)}
+.ca-eu-num small{font-size:.62rem;color:var(--suave)}
+.ca-info{border:0;background:rgba(255,255,255,.7);width:24px;height:24px;border-radius:50%;cursor:pointer;color:var(--suave);padding:0;flex:none}
+.ca-formula,.ca-dica{margin:0;font-size:.74rem;line-height:1.4;color:var(--suave);background:rgba(255,255,255,.55);padding:6px 10px;border-radius:12px}
+.ca-abas{display:flex;gap:6px}
+.ca-abas button{flex:1;border:0;border-radius:99px;padding:5px 10px;font:700 .78rem var(--corpo);background:rgba(255,255,255,.5);color:var(--suave);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.ca-abas button[aria-selected=true]{background:#fff;color:var(--tinta,#15213A);box-shadow:0 2px 0 rgba(15,60,90,.1)}
+.ca-abas b{font-size:.7rem;background:var(--menta,#14A897);color:#fff;border-radius:99px;padding:0 6px}
+.ca-ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2BD67B;box-shadow:0 0 0 2px #fff}
+.ca-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:280px;overflow:auto}
+.ca-lista li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:12px}
+.ca-lista li:hover{background:rgba(255,255,255,.6)}
+.ca-lista li.ca-eu-linha{background:rgba(79,224,200,.18)}
+.ca-rank{width:26px;text-align:center;font:800 .78rem var(--display);color:var(--suave);flex:none}
+.ca-av{position:relative;flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:800 .9rem var(--display);color:#fff;background:linear-gradient(180deg,#6AB4FF,#2F7FF0)}
+.ca-av .ca-ponto{position:absolute;right:-2px;bottom:-2px}
+.ca-nome{flex:1;min-width:0;display:flex;flex-direction:column}
+.ca-nome b{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-nome small{font-size:.66rem;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-ind{font:800 .85rem var(--display);color:#0E8F86;flex:none}
+.ca-acoes{display:flex;gap:2px;flex:none;opacity:.35;transition:opacity .15s}
+.ca-lista li:hover .ca-acoes,.ca-lista li:focus-within .ca-acoes{opacity:1}
+.ca-acao{border:0;background:#fff;width:28px;height:28px;border-radius:9px;cursor:pointer;padding:0;font-size:.9rem;box-shadow:0 2px 0 rgba(15,60,90,.1);transition:transform .15s}
+.ca-acao:hover{transform:translateY(-2px) scale(1.06)}
+.ca-vazio{color:var(--suave);font-size:.78rem;justify-content:center}
+.ca-erro{margin:0;font-size:.74rem;color:#0E6F86}
+.ca-conversa{display:flex;flex-direction:column;gap:6px;min-height:260px}
+.ca-conv-topo{display:flex;align-items:center;gap:8px}
+.ca-conv-topo b{flex:1;font-size:.88rem}
+.ca-voltar{border:0;background:rgba(255,255,255,.7);width:28px;height:28px;border-radius:9px;cursor:pointer;font-size:1.1rem;padding:0}
+.ca-msgs{list-style:none;margin:0;padding:8px;flex:1;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:5px;background:rgba(255,255,255,.45);border-radius:14px}
+.ca-msgs li{max-width:82%;padding:6px 10px;border-radius:14px 14px 14px 4px;background:#fff;font-size:.8rem;line-height:1.35;word-break:break-word;align-self:flex-start}
+.ca-msgs li.minha{align-self:flex-end;border-radius:14px 14px 4px 14px;background:#D6F6EE}
+.ca-msgs li.ca-vazio{background:none;align-self:center}
+.ca-msgs li.ca-fim{padding:0;background:none}
+.ca-enviar{display:flex;gap:6px}
+.ca-enviar input{flex:1;min-width:0;border:0;border-radius:12px;padding:7px 10px;background:#fff;font:500 .82rem var(--corpo)}
+/* balão do Epi arrastável pelo topo */
+.epi-balao header{cursor:grab;user-select:none;touch-action:none}
+.epi-balao.arrastando header{cursor:grabbing}
+.epi-balao.arrastando{transition:none;box-shadow:0 22px 48px rgba(16,40,80,.28)}
+.epi-pega{font-size:.7rem;color:var(--suave);margin-left:6px;letter-spacing:-1px}

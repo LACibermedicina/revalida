@@ -13,6 +13,8 @@ import { GUIA, DEPOIS_DA_ESTACAO, caminhoAte } from './guiaEpi.js';
 const lerMudo = () => { try { return localStorage.getItem('rv_epi_mudo') === '1'; } catch { return false; } };
 const hoje = () => new Date().toISOString().slice(0, 10);
 const jaVistas = () => { try { const v = JSON.parse(localStorage.getItem('rv_epi_vistas')) || {}; return v.dia === hoje() ? v : { dia: hoje(), telas: [] }; } catch { return { dia: hoje(), telas: [] }; } };
+const lerPos = () => { try { const v = JSON.parse(localStorage.getItem('rv_epi_balao')); return v && Number.isFinite(v.left) && Number.isFinite(v.top) ? v : null; } catch { return null; } };
+const prender = (p) => ({ left: Math.max(8, Math.min(p.left, innerWidth - 348)), top: Math.max(8, Math.min(p.top, innerHeight - 120)) });
 const Reconhecimento = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
 /** Posição do balão: ao lado do Epi da mesa (se houver) ou acima da cabecinha do canto. */
@@ -30,7 +32,7 @@ function useAncora(mesa, aberto) {
   return r;
 }
 
-export default function EpiAssistente({ tela, mesa, temPainel, irPara, api, token, tema }) {
+export default function EpiAssistente({ tela, mesa, temPainel, irPara, api, token, tema, pronto = true }) {
   const [aberto, setAberto] = useState(false);
   const [mudo, setMudo] = useState(lerMudo);
   const [modo, setModo] = useState('guia');            // guia | fim | escolha | resposta
@@ -41,6 +43,9 @@ export default function EpiAssistente({ tela, mesa, temPainel, irPara, api, toke
   const [erro, setErro] = useState('');
   const [tour, setTour] = useState(null);
   const [ouvindo, setOuvindo] = useState(false);
+  const [posLivre, setPosLivre] = useState(lerPos);      // o balão pode ser arrastado pelo topo; o lugar fica guardado
+  const [arrastando, setArrastando] = useState(false);
+  const [liberado, setLiberado] = useState(false);        // só aparece sozinho depois que a mesa/o app já abriu
   const rec = useRef(null); const fala = useRef(''); const ultimaSug = useRef(0);
   const ancora = useAncora(mesa, aberto || (mesa && temPainel));
   const telaGuia = GUIA[tela] ? tela : 'painel';
@@ -55,12 +60,17 @@ export default function EpiAssistente({ tela, mesa, temPainel, irPara, api, toke
   }, []);
   // primeira vez que a tela aparece hoje: o Epi explica sozinho (a não ser que esteja no mudo)
   useEffect(() => {
-    if (mudo || !tela || !GUIA[tela]) return;
+    if (!pronto) { setLiberado(false); setAberto(false); return undefined; }
+    const t = setTimeout(() => setLiberado(true), 1400); // dá tempo de a mesa aparecer antes do quadro de texto
+    return () => clearTimeout(t);
+  }, [pronto]);
+  useEffect(() => {
+    if (!liberado || mudo || !tela || !GUIA[tela]) return;
     const v = jaVistas();
     if (v.telas.includes(tela)) return;
     try { localStorage.setItem('rv_epi_vistas', JSON.stringify({ dia: v.dia, telas: [...v.telas, tela] })); } catch { /* ok */ }
     setModo('guia'); setResp(null); setAberto(true);
-  }, [tela, mudo]);
+  }, [tela, mudo, liberado]);
   // fim de uma estação: o Epi oferece os caminhos
   useEffect(() => {
     const f = (e) => { if (e.detail?.evento !== 'fim-estacao' || lerMudo()) return; setModo('fim'); setEscolha(null); setAberto(true); };
@@ -107,7 +117,24 @@ export default function EpiAssistente({ tela, mesa, temPainel, irPara, api, toke
     </div>
   );
 
-  const pos = ancora
+  const pegar = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('button')) return;
+    const caixa = e.currentTarget.closest('.epi-balao').getBoundingClientRect();
+    const dx = e.clientX - caixa.left; const dy = e.clientY - caixa.top;
+    setArrastando(true);
+    const mover = (ev) => setPosLivre(prender({ left: ev.clientX - dx, top: ev.clientY - dy }));
+    const soltar = (ev) => {
+      removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); setArrastando(false);
+      const p = prender({ left: ev.clientX - dx, top: ev.clientY - dy });
+      try { localStorage.setItem('rv_epi_balao', JSON.stringify(p)); } catch { /* ok */ }
+    };
+    addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
+    e.preventDefault();
+  };
+  const voltarAoEpi = () => { setPosLivre(null); try { localStorage.removeItem('rv_epi_balao'); } catch { /* ok */ } };
+
+  const pos = posLivre ? prender(posLivre) : ancora
     ? (mesa
       ? { left: Math.max(12, Math.min(ancora.x - 340, innerWidth - 352)), top: Math.max(76, Math.min(ancora.y - 40, innerHeight - 580)) }
       : { right: 18, bottom: 108 })
@@ -127,9 +154,9 @@ export default function EpiAssistente({ tela, mesa, temPainel, irPara, api, toke
         </button>
       )}
       {aberto && createPortal(
-        <section className="epi-balao" style={pos} role="dialog" aria-label="Epi, o assistente" data-testid="epi-balao">
-          <header>
-            <span className="epi-nome">Epi</span>
+        <section className={`epi-balao${arrastando ? ' arrastando' : ''}`} style={pos} role="dialog" aria-label="Epi, o assistente" data-testid="epi-balao">
+          <header onPointerDown={pegar} onDoubleClick={voltarAoEpi} title="Arraste para mover · dois cliques: volta para perto do Epi">
+            <span className="epi-nome">Epi<span className="epi-pega" aria-hidden="true">⠿⠿</span></span>
             <button type="button" className="epi-x" onClick={() => setAberto(false)} aria-label="Fechar">×</button>
           </header>
           <div className="epi-corpo">

@@ -332,7 +332,7 @@ export function registrarSalas(app, { q, autenticar, agora, cfg, difundir, prese
   }));
   // Convites que recebi (pendentes). Mostra se a vaga de candidato está livre para eu poder escolher.
   app.get('/api/convites', autenticar, rota(async (req, res) => {
-    const r = await q(`select c.id, c.sala_id, c.criado_em, u.nome convidante,
+    const r = await q(`select c.id, c.sala_id, c.criado_em, u.nome convidante, (s.nome like 'Videochamada:%') videochamada,
         not exists (select 1 from sala_participantes sp where sp.sala_id = c.sala_id and sp.papel = 'candidato' and sp.saiu_em is null) vaga_candidato,
         exists (select 1 from execucoes e where e.sala_id = c.sala_id and e.estado = 'em_andamento') estacao_em_andamento
       from convites_sala c join usuarios u on u.id = c.convidante_id join salas s on s.id = c.sala_id

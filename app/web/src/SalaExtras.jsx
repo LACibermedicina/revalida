@@ -72,13 +72,14 @@ export function ConvitesRecebidos({ api, token, aoEntrar }) {
     <div className="conv-rec" role="region" aria-label="Convites para salas" data-testid="convites-recebidos">
       {lista.map((c) => (
         <div key={c.id} className="conv-card">
-          <p><b>{c.convidante}</b> convidou você para uma sala{c.estacao_em_andamento ? ' (estação em andamento)' : ''}.</p>
+          <p>{c.videochamada ? <>📹 <b>{c.convidante}</b> está chamando você para uma videochamada.</> : <><b>{c.convidante}</b> convidou você para uma sala{c.estacao_em_andamento ? ' (estação em andamento)' : ''}.</>}</p>
           <div className="acoes">
+            {c.videochamada ? <button type="button" className="btn mini menta" onClick={() => responder(c, true, 'candidato')}>Atender</button> : <>
             <button type="button" className="btn mini" onClick={() => responder(c, true, 'observador')}>Entrar como observador</button>
-            <button type="button" className="btn mini menta" disabled={!c.vaga_candidato} title={c.vaga_candidato ? '' : 'Já há um candidato na sala'} onClick={() => responder(c, true, 'candidato')}>Entrar como candidato</button>
+            <button type="button" className="btn mini menta" disabled={!c.vaga_candidato} title={c.vaga_candidato ? '' : 'Já há um candidato na sala'} onClick={() => responder(c, true, 'candidato')}>Entrar como candidato</button></>}
             <button type="button" className="ln" onClick={() => responder(c, false)}>Recusar</button>
           </div>
-          {!c.vaga_candidato && <p className="sub">Já há um candidato: você pode entrar como observador e pedir a vaga depois.</p>}
+          {!c.vaga_candidato && !c.videochamada && <p className="sub">Já há um candidato: você pode entrar como observador e pedir a vaga depois.</p>}
         </div>
       ))}
       {erro && <p className="aviso" role="alert">{erro}</p>}

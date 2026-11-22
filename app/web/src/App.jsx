@@ -965,7 +965,7 @@ export default function App() {
         renderTela={(t) => telaAuth(t, true)} ehAdmin={ehAdminApp} aoFavorito={abrirFavorito} aoSair={() => sair()} aoClassico={() => trocarShell('classico')}
         aoSobrepor={sobrepostos} areaRef={areaRef} temSala={!!sala}>
         <VideoFlutuante aoAbrirSala={() => abrirSalaCiclos(chamada.atual().salaId)} />
-        <EpiAssistente mesa tela={jan.topo ?? 'painel'} temPainel={Boolean(jan.topo)} irPara={irParaEpi} api={api} token={sessaoAuth.token} />
+        <EpiAssistente mesa pronto={escolheu && !sessaoAuth.senhaProvisoria} tela={jan.topo ?? 'painel'} temPainel={Boolean(jan.topo)} irPara={irParaEpi} api={api} token={sessaoAuth.token} />
       </Mesa>
     );
   }
@@ -982,7 +982,7 @@ export default function App() {
       {podeTrocarVersao(dispositivo) && <RelogioDeBolso />}
       {SIMULACAO && <div className="sim-fita" role="status">Modo de simulação · nada é enviado</div>}
       {sessaoAuth && <VideoFlutuante aoAbrirSala={() => abrirSalaCiclos(chamada.atual().salaId)} />}
-      {sessaoAuth && instalado && !tokenSenha && <EpiAssistente tela={tela} temPainel={tela !== 'painel'} irPara={irParaEpi} api={api} token={sessaoAuth.token} />}
+      {sessaoAuth && instalado && !tokenSenha && <EpiAssistente pronto={escolheu && !sessaoAuth.senhaProvisoria} tela={tela} temPainel={tela !== 'painel'} irPara={irParaEpi} api={api} token={sessaoAuth.token} />}
       {conteudo}
       {instalado && sessaoAuth && !tokenSenha && <ConvitesRecebidos api={api} token={sessaoAuth.token} aoEntrar={(id) => { try { sessionStorage.setItem('rv_sala', id); } catch { /* sem storage */ } setChaveCiclos((k) => k + 1); setTela('ciclos'); }} />}
       {instalado && sessaoAuth && !tokenSenha && (

@@ -1,7 +1,7 @@
 // Mesa (shell estilo macOS): estado da mesa por usuário (favoritos, notas rápidas, dock) e mensagens diretas entre colegas.
 //  • o estado é um JSON pequeno e SANEADO aqui (o cliente não decide formato nem tamanho);
-//  • colegas = quem já dividiu uma sala com você e não tem bloqueio com você (bloqueio é bilateral em todo o app);
-//  • mensagens só entre colegas, com limite de envio; texto é sempre texto (a interface escapa).
+//  • conversa com qualquer membro ativo da comunidade (não suspenso) sem bloqueio entre os dois (bloqueio é bilateral em todo o app);
+//  • a lista de conversas reúne colegas de sala e quem já trocou mensagem com você; limite de envio; texto é sempre texto.
 import { idValido, rota, Limitador } from './seguranca.js';
 
 export const TELAS = ['painel', 'ciclos', 'estacoes', 'comunidade', 'solo', 'podcast', 'desempenho', 'estudo', 'conta', 'admin', 'notas', 'mensagens'];
@@ -34,10 +34,9 @@ export function registrarMesa(app, { q, autenticar }) {
   const validarId = (req, res, prox) => (idValido(req.params.id) ? prox() : res.status(400).json({ erro: 'Identificador inválido.' }));
   const limiteEnvio = new Limitador({ max: 30, janelaMs: 60e3 });
   const livre = (a, b) => `not exists (select 1 from bloqueios b where (b.bloqueador_id = ${a} and b.bloqueado_id = ${b}) or (b.bloqueador_id = ${b} and b.bloqueado_id = ${a}))`;
-  const ehColega = async (eu, outro) => (await q(
-    `select 1 from sala_participantes a join sala_participantes b on b.sala_id = a.sala_id and b.usuario_id = $2
-      join usuarios u on u.id = $2 and (u.suspenso_ate is null or u.suspenso_ate <= now())
-      where a.usuario_id = $1 and ${livre('$1::uuid', '$2::uuid')} limit 1`, [eu, outro])).rows.length > 0;
+  const ehColega = async (eu, outro) => eu !== outro && (await q(
+    `select 1 from usuarios u where u.id = $2 and u.ativo and (u.suspenso_ate is null or u.suspenso_ate <= now())
+        and ${livre('$1::uuid', '$2::uuid')}`, [eu, outro])).rows.length > 0;
 
   app.get('/api/mesa', autenticar, rota(async (req, res) => {
     const r = (await q('select estado from mesa_usuario where usuario_id = $1', [U(req)])).rows[0];
@@ -57,14 +56,15 @@ export function registrarMesa(app, { q, autenticar }) {
               (select max(m.criada_em) from mensagens_diretas m where (m.de_id = u.id and m.para_id = $1) or (m.de_id = $1 and m.para_id = u.id)) as ultima
          from usuarios u
         where u.id <> $1 and (u.suspenso_ate is null or u.suspenso_ate <= now())
-          and exists (select 1 from sala_participantes a join sala_participantes b on b.sala_id = a.sala_id where a.usuario_id = $1 and b.usuario_id = u.id)
+          and (exists (select 1 from sala_participantes a join sala_participantes b on b.sala_id = a.sala_id where a.usuario_id = $1 and b.usuario_id = u.id)
+               or exists (select 1 from mensagens_diretas m where (m.de_id = u.id and m.para_id = $1) or (m.de_id = $1 and m.para_id = u.id)))
           and ${livre('$1::uuid', 'u.id')}
         order by ultima desc nulls last, u.nome limit 60`, [U(req)]);
     res.json({ colegas: r.rows, nao_lidas: r.rows.reduce((s, c) => s + c.nao_lidas, 0) });
   }));
 
   app.get('/api/mensagens/:id', autenticar, validarId, rota(async (req, res) => {
-    if (!(await ehColega(U(req), req.params.id))) return res.status(403).json({ erro: 'Você só troca mensagens com colegas de sala.' });
+    if (!(await ehColega(U(req), req.params.id))) return res.status(403).json({ erro: 'Não é possível conversar com essa pessoa.' });
     const itens = (await q(
       `select * from (select id, de_id, texto, criada_em from mensagens_diretas
           where (de_id = $1 and para_id = $2) or (de_id = $2 and para_id = $1) order by criada_em desc limit 60) t order by criada_em`, [U(req), req.params.id])).rows;
@@ -75,7 +75,7 @@ export function registrarMesa(app, { q, autenticar }) {
     const texto = txt(req.body?.texto, 1000);
     if (!texto) return res.status(400).json({ erro: 'Escreva a mensagem.' });
     if (limiteEnvio.excedeu(U(req))) return res.status(429).json({ erro: 'Muitas mensagens em pouco tempo. Aguarde um instante.' });
-    if (!(await ehColega(U(req), req.params.id))) return res.status(403).json({ erro: 'Você só troca mensagens com colegas de sala.' });
+    if (!(await ehColega(U(req), req.params.id))) return res.status(403).json({ erro: 'Não é possível conversar com essa pessoa.' });
     limiteEnvio.registrar(U(req));
     const m = (await q('insert into mensagens_diretas (de_id, para_id, texto) values ($1,$2,$3) returning id, criada_em', [U(req), req.params.id, texto])).rows[0];
     res.status(201).json({ id: m.id, minha: true, texto, criada_em: m.criada_em });

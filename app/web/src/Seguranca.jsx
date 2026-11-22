@@ -53,6 +53,7 @@ export function AcoesUsuario({ usuarioId, nome, api, token, salaId = null, aoFei
 }
 
 export const TEXTO_NOTIF = {
+  videochamada: (d) => `${d?.de || 'Um colega'} chamou você para uma videochamada. Aceite o convite que aparece na tela.`,
   denuncia_recebida: () => 'Você recebeu uma denúncia. Veja o motivo e responda em Comunidade → Segurança.',
   denuncia_decidida: (d) => `Denúncia decidida: ${DECISAO[d.decisao] ?? d.decisao}${d.ate ? ` (até ${dt(d.ate)})` : ''}.`,
   denuncia_nova: (d) => `Nova denúncia (${MOTIVOS[d.motivo] ?? d.motivo}): ${d.denunciante} → ${d.denunciado}.`,

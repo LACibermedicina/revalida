@@ -20,6 +20,7 @@ import { registrarMesa } from './mesa.js';
 import { registrarDesempenho } from './desempenho.js';
 import { registrarSolo } from './solo.js';
 import { registrarEpi } from './epi.js';
+import { registrarRanking } from './ranking.js';
 import { registrarPodcast } from './podcast.js';
 import { registrarEstudo } from './estudo.js';
 import { registrarCatalogo } from './catalogo.js';
@@ -107,6 +108,7 @@ registrarMesa(app, { q, autenticar });
 registrarDesempenho(app, { q, autenticar });
 registrarSolo(app, { q, autenticar, ia });
 registrarEpi(app, { autenticar, ia });
+registrarRanking(app, { q, autenticar });
 registrarPodcast(app, { q, autenticar, ia, cfg });
 preencherAssinaturas(q).catch((e) => console.error('assinaturas das estações:', e.message)); // estações antigas ganham título/conteúdo normalizados
 registrarEstudo(app, { q, autenticar, ia });

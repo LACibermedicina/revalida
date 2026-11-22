@@ -2,6 +2,7 @@
 // (Ciclos = salas e estações em prática · Estações = ver, criar e gerir · Estudo = cartões, trilha e mapa).
 import React, { useCallback, useEffect, useState } from 'react';
 import './painel.css';
+import ComunidadeAgora from './ComunidadeAgora.jsx';
 
 const AREAS = { clinica_medica: 'Clínica', cirurgia: 'Cirurgia', ginecologia_obstetricia: 'GO', pediatria: 'Pediatria', mfc: 'MFC' };
 const CORES = { clinica_medica: 'var(--mar)', pediatria: 'var(--menta)', cirurgia: 'var(--uva)', ginecologia_obstetricia: 'var(--sol)', mfc: 'var(--coral)' };
@@ -85,6 +86,7 @@ export default function TelaPainel({ usuario, token, api, aoCarregar, aoAnalise,
         </div>
       </div>)}
       {W('contagem', 'Contagem para a prova', {}, <Contagem compacta={!widgets} />)}
+      {W('comunidade', 'Comunidade agora', {}, <ComunidadeAgora api={api} token={token} aoAbrirSala={aoAbrirSala} />)}
       {widgets && W('frase', 'Frase do dia', {}, <FraseMesa />)}
       {erro && <div className="msg e" role="alert">{erro}</div>}
 
