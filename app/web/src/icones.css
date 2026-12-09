@@ -97,3 +97,19 @@
 @keyframes vx-antena{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 @keyframes vx-luz{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.wordmark.vx *,.vx-logo *{animation:none!important}}
+
+/* ícones dos botões de ação (BotaoIcone) */
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-dado{transform-box:view-box;transform-origin:24px 26px;animation:px-rola .9s cubic-bezier(.3,1.4,.5,1)}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi :is(.px-ficha1,.px-ficha2){animation:px-ficha .9s ease-in-out infinite alternate}
+.pxi .px-ficha2{animation-delay:.2s!important}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-varinha{transform-box:view-box;transform-origin:8px 40px;animation:px-agita .5s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-carimbo{transform-origin:center;animation:px-pop .7s ease-in-out}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-bandeira{transform-origin:left center;animation:px-tremula .5s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-volta{animation:px-recua .7s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-aviao{animation:px-voa .8s ease-in-out infinite alternate}
+@keyframes px-rola{0%{transform:none}40%{transform:translateY(-6px) rotate(-120deg)}70%{transform:translateY(0) rotate(-200deg) scale(1.05,.95)}100%{transform:rotate(-180deg)}}
+@keyframes px-ficha{to{transform:translateY(-4px)}}
+@keyframes px-agita{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes px-tremula{to{transform:skewY(-6deg) scaleX(.94)}}
+@keyframes px-recua{to{transform:translateX(-3px)}}
+@keyframes px-voa{to{transform:translate(3px,-3px) rotate(-4deg)}}

@@ -222,6 +222,79 @@ const D = {
     <path d="M24 18.5v12M18 24.5h12" stroke="#fff" strokeWidth="4.2" strokeLinecap="round" />
     <ellipse cx="13.5" cy="15.5" rx="3.6" ry="2.3" fill={b} transform="rotate(-30 13.5 15.5)" />
   </>,
+  // Gerar com IA: varinha mágica soltando estrelinhas
+  varinha: (f, b) => <>
+    <g className="px-p1"><path d="M33 6l1.4 3.2L37.6 10.6 34.4 12 33 15.2 31.6 12 28.4 10.6 31.6 9.2z" fill={f('ouro')} {...L} /></g>
+    <g className="px-p2"><circle cx="41" cy="19" r="2.4" fill={f('rosa')} {...L} /></g>
+    <g className="px-p3"><path d="M22 7l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill={f('azul')} /></g>
+    <g className="px-varinha">
+      <line x1="9" y1="40" x2="29" y2="20" stroke="rgba(28,43,74,.35)" strokeWidth="8" strokeLinecap="round" />
+      <line x1="9" y1="40" x2="29" y2="20" stroke="#2B3A57" strokeWidth="6" strokeLinecap="round" />
+      <line x1="24" y1="25" x2="29" y2="20" stroke="#FFF4E2" strokeWidth="6" strokeLinecap="round" />
+      <line x1="11" y1="36.5" x2="25" y2="22.5" stroke="#5A6B8C" strokeWidth="1.6" strokeLinecap="round" />
+    </g>
+  </>,
+  // Sortear: dado fofo que rola
+  dado: (f, b) => <>
+    <g className="px-dado">
+      <path d="M24 5 41 14v19L24 43 7 33V14z" fill={f('creme')} {...L} />
+      <path d="M24 24 41 14v19L24 43z" fill={f('cinza')} opacity=".55" />
+      <path d="M7 14 24 24 41 14" fill="none" stroke="rgba(28,43,74,.22)" strokeWidth="1.2" /><path d="M24 24v19" stroke="rgba(28,43,74,.22)" strokeWidth="1.2" />
+      <circle cx="24" cy="14" r="2.3" fill="#FF5A4E" />
+      <circle cx="12.5" cy="22" r="1.9" fill="#1C2B4A" /><circle cx="18.5" cy="32" r="1.9" fill="#1C2B4A" />
+      <circle cx="30" cy="27" r="1.9" fill="#1C2B4A" /><circle cx="35.5" cy="22.5" r="1.9" fill="#1C2B4A" /><circle cx="30" cy="35.5" r="1.9" fill="#1C2B4A" /><circle cx="35.5" cy="31" r="1.9" fill="#1C2B4A" />
+      <ellipse cx="18" cy="11" rx="6" ry="1.6" fill={b} />
+    </g>
+  </>,
+  // Banco de estações: fichário com fichas saltando
+  banco: (f, b) => <>
+    <g className="px-ficha1"><rect x="12" y="6" width="20" height="18" rx="3" fill={f('papel')} {...L} /><path d="M16 12h12M16 16h8" stroke="#8C9BB3" strokeWidth="1.8" strokeLinecap="round" /></g>
+    <g className="px-ficha2"><rect x="17" y="9" width="20" height="18" rx="3" fill={f('amarelo')} {...L} /><path d="M21 15h12" stroke="#E5A100" strokeWidth="1.8" strokeLinecap="round" /></g>
+    <rect x="6" y="20" width="36" height="22" rx="6" fill={f('azul')} {...L} />
+    <rect x="18" y="27" width="12" height="5" rx="2.5" fill={f('escuro')} />
+    <ellipse cx="16" cy="23" rx="8" ry="1.6" fill={b} />
+  </>,
+  // De novo: setinhas girando em círculo
+  repetir: (f, b) => <>
+    <g className="px-gira">
+      <path d="M37.5 24A13.5 13.5 0 0 0 13 16" fill="none" stroke="#2FCB78" strokeWidth="6" strokeLinecap="round" />
+      <path d="M8 13l5.5 7.5L20 13z" fill={f('verde')} {...L} />
+      <path d="M10.5 24A13.5 13.5 0 0 0 35 32" fill="none" stroke="#3D9BFF" strokeWidth="6" strokeLinecap="round" />
+      <path d="M40 35l-5.5-7.5L28 35z" fill={f('azul')} {...L} />
+    </g>
+    <circle cx="24" cy="24" r="4" fill={f('ouro')} {...L} />
+  </>,
+  // Corrigir: prancheta com nota e carimbo de visto
+  corrigir: (f, b) => <>
+    <rect x="9" y="7" width="26" height="34" rx="5" fill={f('marrom')} {...L} />
+    <rect x="12" y="11" width="20" height="27" rx="3" fill={f('papel')} {...L} />
+    <rect x="16" y="5" width="12" height="6" rx="3" fill={f('cinza')} {...L} />
+    <path d="M15.5 18h13M15.5 23h9M15.5 28h11" stroke="#C7D3E3" strokeWidth="2" strokeLinecap="round" />
+    <g className="px-carimbo"><circle cx="35" cy="34" r="8.5" fill={f('verde')} {...L} /><path className="px-chk0" d="M31 34.2l2.8 2.8 5.4-5.6" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></g>
+  </>,
+  // Desistir: bandeirinha branca tremulando
+  desistir: (f, b) => <>
+    <rect x="10" y="6" width="3.6" height="38" rx="1.8" fill={f('marrom')} {...L} />
+    <circle cx="11.8" cy="6" r="3" fill={f('ouro')} {...L} />
+    <path className="px-bandeira" d="M13.5 9c6-3 11 3 17 0s7-1 9 0v16c-2-1-3-3-9 0s-11-3-17 0z" fill={f('papel')} {...L} />
+  </>,
+  // Voltar: seta gordinha fazendo a curva para trás
+  voltar: (f, b) => <>
+    <g className="px-volta"><path d="M18 9.5 4.5 21.5 18 33.5V26h9.5a7.5 7.5 0 0 1 0 15H22v4h5.5a11.5 11.5 0 0 0 0-23H18z" fill={f('laranja')} {...L} />
+    <ellipse cx="13" cy="18" rx="4" ry="1.4" fill={b} /></g>
+  </>,
+  // Enviar: aviãozinho de papel
+  enviar: (f, b) => <>
+    <g className="px-aviao"><path d="M5 22 42 7 33 41 23 31z" fill={f('papel')} {...L} /><path d="M23 31 42 7 18 28z" fill={f('azul')} {...L} /><path d="M18 28v12l5-9" fill={f('cinza')} {...L} /></g>
+  </>,
+  // Microfone (falar): mic de bolso com ondinhas
+  falar: (f, b) => <>
+    <g className="px-ondas"><path d="M36 15a12 12 0 0 1 0 15" stroke="#FF6FA8" strokeWidth="2.6" fill="none" strokeLinecap="round" /><path className="px-onda2" d="M40.5 11a18 18 0 0 1 0 23" stroke="#FF6FA8" strokeWidth="2.6" fill="none" strokeLinecap="round" /></g>
+    <rect x="15" y="5" width="16" height="25" rx="8" fill={f('rosa')} {...L} />
+    <path d="M11 22a12 12 0 0 0 24 0" stroke="#8C9BB3" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+    <path d="M23 34v7M17 42h12" stroke="#8C9BB3" strokeWidth="2.6" strokeLinecap="round" />
+    <ellipse cx="20" cy="10" rx="3" ry="2" fill={b} />
+  </>,
 };
 
 export const NOMES_ICONES = Object.keys(D);

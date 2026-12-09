@@ -451,3 +451,42 @@
 .epi-balao.arrastando header{cursor:grabbing}
 .epi-balao.arrastando{transition:none;box-shadow:0 22px 48px rgba(16,40,80,.28)}
 .epi-pega{font-size:.7rem;color:var(--suave);margin-left:6px;letter-spacing:-1px}
+
+/* ---------- botões de ação padrão (BotaoIcone): mesmo tamanho, ícone 3D, nome no balão com seta ao passar o mouse ---------- */
+.bi-fila{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start;margin:26px 0 12px}
+.bi-fila.esq{justify-content:flex-start}
+.bi-caixa{position:relative;display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}
+.bi{position:relative;width:64px;height:64px;padding:0;border:0;border-radius:20px;display:grid;place-items:center;cursor:pointer;
+  background:linear-gradient(180deg,#FFFFFF,#EDF3FB);box-shadow:0 4px 0 #D3DEEC,0 10px 20px rgba(16,40,80,.10);
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+.bi .pxi{width:40px;height:40px}
+.bi:hover{transform:translateY(-3px);box-shadow:0 7px 0 #D3DEEC,0 14px 24px rgba(16,40,80,.14)}
+.bi:active{transform:translateY(3px);box-shadow:0 1px 0 #D3DEEC,0 4px 10px rgba(16,40,80,.10)}
+.bi:focus-visible{outline:3px solid #6AB4FF;outline-offset:3px}
+.bi-destaque{background:linear-gradient(180deg,#F2FFFB,#CDF3E7);box-shadow:0 4px 0 #9BDCCB,0 10px 20px rgba(20,168,151,.16)}
+.bi-destaque:hover{box-shadow:0 7px 0 #9BDCCB,0 14px 24px rgba(20,168,151,.22)}
+.bi:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:0 2px 0 #D3DEEC}
+.bi-p .bi{width:40px;height:40px;border-radius:13px;box-shadow:0 3px 0 #D3DEEC,0 6px 12px rgba(16,40,80,.08)}
+.bi-p .bi .pxi{width:26px;height:26px}
+/* balão com o nome e a seta apontando o botão */
+.bi-dica{position:absolute;left:50%;bottom:calc(100% + 13px);z-index:60;transform:translate(-50%,5px);opacity:0;pointer-events:none;
+  padding:7px 12px;border-radius:12px;background:#1C2B4A;color:#fff;text-align:center;white-space:nowrap;
+  font:700 .78rem/1.25 var(--corpo,Inter,sans-serif);box-shadow:0 8px 20px rgba(16,40,80,.25);transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.bi-dica b{color:#fff}
+.bi-dica small{display:block;margin-top:2px;width:max-content;max-width:230px;white-space:normal;font-weight:500;font-size:.7rem;opacity:.78}
+.bi-dica::after{content:'';position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#1C2B4A}
+.bi-lado-baixo .bi-dica{bottom:auto;top:calc(100% + 13px);transform:translate(-50%,-5px)}
+.bi-lado-baixo .bi-dica::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#1C2B4A}
+.bi-caixa:is(:hover,:focus-within) .bi-dica,.bi-ocupado .bi-dica{opacity:1;transform:translate(-50%,0);animation:bi-boia 1.6s ease-in-out .2s infinite}
+@keyframes bi-boia{50%{transform:translate(-50%,-3px)}}
+.bi-lado-baixo:is(:hover,:focus-within) .bi-dica{animation-name:bi-boia-b}
+@keyframes bi-boia-b{50%{transform:translate(-50%,3px)}}
+/* trabalhando: anel girando em volta */
+.bi-ocupado .bi::after{content:'';position:absolute;inset:-5px;border-radius:24px;border:3px solid transparent;border-top-color:#14A897;border-right-color:#6AB4FF;animation:bi-gira .9s linear infinite}
+.bi-ocupado .bi .pxi .px-corpo{animation:px-respira 1.4s ease-in-out infinite}
+@keyframes bi-gira{to{transform:rotate(1turn)}}
+/* telas de toque (sem mouse): o nome fica pequeno embaixo */
+.bi-nome{display:none}
+@media (hover:none){.bi-nome{display:block;max-width:86px;margin-top:6px;text-align:center;font:600 .66rem/1.2 var(--corpo,Inter,sans-serif);color:var(--suave,#5B6B8C)}
+  .bi-caixa:not(.bi-ocupado) .bi-dica{display:none}}
+@media (prefers-reduced-motion:reduce){.bi-dica,.bi-ocupado .bi::after{animation:none!important}}

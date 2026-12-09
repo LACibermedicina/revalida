@@ -1,4 +1,5 @@
 // Estação solo com paciente IA: o paciente responde pelo script do ator; ao encerrar, a IA corrige pelo checklist e mostra o feedback.
+import BotaoIcone, { FilaBotoes } from './BotaoIcone.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { criarTranscritor, podeTranscrever } from './transcricao.js';
 import TelaAnalise from './Analise.jsx';
@@ -93,7 +94,10 @@ export default function PraticaIA({ execId, token, api, aoSair, aoNova }) {
         {info && <p className="sub">Registrado: estação feita com <b>Paciente IA</b>{info.variacao_tema ? <> · variação temática principal: <b>{info.variacao_tema}</b></> : null}.</p>}
         <TelaAnalise execId={execId} token={token} api={api} aoVoltar={aoSair} aoPraticar={() => aoNova?.()} aoCartoes={() => {}} aoNovaEstacao={() => aoNova?.()} />
         {info && <ScriptEstudo estacaoId={info.estacao.id} api={api} token={token} />}
-        <div className="pia-acoes"><button type="button" className="btn menta" onClick={() => aoNova?.()} data-testid="pia-outra">Praticar outra estação</button><button type="button" className="btn" onClick={aoSair}>Voltar</button></div>
+        <FilaBotoes className="pia-acoes">
+          <BotaoIcone icone="repetir" destaque rotulo="Praticar outra estação" dica="Volta à prática com IA para sortear ou gerar a próxima" onClick={() => aoNova?.()} data-testid="pia-outra" />
+          <BotaoIcone icone="voltar" rotulo="Voltar" dica="Volta para a tela anterior" onClick={aoSair} />
+        </FilaBotoes>
       </div>
     );
   }
@@ -121,10 +125,11 @@ export default function PraticaIA({ execId, token, api, aoSair, aoNova }) {
         {podeTranscrever() && <button type="button" className={`btn${ouvindo ? ' menta' : ''}`} aria-pressed={ouvindo} onClick={alternarMic} title="Falar com o microfone">🎤 {ouvindo ? 'Ouvindo' : 'Falar'}</button>}
         <label className="pia-voz"><input type="checkbox" checked={voz} onChange={(e) => setVoz(e.target.checked)} /> Paciente em voz alta</label>
       </form>
-      <div className="pia-acoes">
-        <button type="button" className="btn menta" onClick={corrigir} disabled={corrigindo || turnos.length === 0} data-testid="pia-corrigir">{corrigindo ? 'A IA está corrigindo…' : 'Encerrar e corrigir'}</button>
-        <button type="button" className="btn" onClick={desistir}>Desistir</button>
-      </div>
+      <FilaBotoes className="pia-acoes">
+        <BotaoIcone icone="corrigir" destaque rotulo="Encerrar e corrigir" textoOcupado="A IA está corrigindo…" dica="Fecha o atendimento e a IA corrige item por item do checklist"
+          onClick={corrigir} disabled={corrigindo || turnos.length === 0} ocupado={corrigindo} data-testid="pia-corrigir" />
+        <BotaoIcone icone="desistir" rotulo="Desistir" dica="Sai da estação sem correção" onClick={desistir} />
+      </FilaBotoes>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 // Bloco de 5 com IA no Início: a lista das 5 estações (uma por grande área) e a janela da estação da vez,
 // onde a pessoa escolhe convidar um colega (abre uma sala com o ciclo já montado) ou seguir sozinha com o paciente IA.
+import BotaoIcone, { FilaBotoes } from './BotaoIcone.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { bloco, NOME_AREA, proximaDoBloco } from './bloco.js';
@@ -79,10 +80,10 @@ export function FocoBloco({ b, n, api, token, aoFechar, aoMudar, aoSozinho, aoAb
             <h3 id="bl-titulo">Estação surpresa de {NOME_AREA[item.area]}</h3>
             <p className="sub">{item.duracao_min} min · o caso só é revelado quando a estação terminar, como na prova.</p>
             {item.motivo && <p className="bl-motivo">{item.motivo}</p>}
-            <div className="bl-escolha">
-              <button type="button" className="btn menta" onClick={sozinho} disabled={ocupado} data-testid="bloco-sozinho">Seguir sozinho com IA<small>o Epi faz o paciente e corrige no final</small></button>
-              <button type="button" className="btn" onClick={convidar} disabled={ocupado} data-testid="bloco-convidar">{ocupado ? 'Abrindo a sala…' : 'Convidar um colega'}<small>abre uma sala com as estações prontas</small></button>
-            </div>
+            <FilaBotoes className="bl-escolha">
+              <BotaoIcone icone="solo" destaque rotulo="Seguir sozinho com IA" dica="O Epi faz o paciente e corrige no final" onClick={sozinho} disabled={ocupado} data-testid="bloco-sozinho" />
+              <BotaoIcone icone="comunidade" rotulo="Convidar um colega" textoOcupado="Abrindo a sala…" dica="Abre uma sala com as estações prontas na fila" onClick={convidar} disabled={ocupado} ocupado={ocupado} data-testid="bloco-convidar" />
+            </FilaBotoes>
             {erro && <p className="aviso" role="alert">{erro}</p>}
             {prontas > 1 && <div className="bl-nav"><button type="button" className="btn mini" onClick={() => ir(-1)}>‹ Anterior</button><button type="button" className="btn mini" onClick={() => ir(1)}>Próxima ›</button></div>}
             {gerando && <p className="bl-rodape">Criando as outras: {prontas} de 5 prontas.</p>}

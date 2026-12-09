@@ -31,7 +31,7 @@
 .pia-quem{font-size:.72rem;font-weight:700;opacity:.75}
 .pia-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pia-form input[type=text],.pia-form input:not([type]){flex:1 1 240px;min-width:0}
 .pia-voz{font-size:.85rem;display:flex;gap:4px;align-items:center}
-.pia-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.pia-acoes{display:flex;gap:20px;flex-wrap:wrap}
 .pia-cartas,.pia-script{background:var(--card,#fff);border-radius:14px;padding:10px 14px;overflow-wrap:anywhere}
 .pia-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0}
 .pia-nota{font-size:1.4rem}

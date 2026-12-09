@@ -6,6 +6,7 @@ import Mascote from './Mascote.jsx';
 import HistoricoEstacoes from './Historico.jsx';
 import './solo.css';
 import Seletor from './Seletor.jsx';
+import BotaoIcone, { FilaBotoes } from './BotaoIcone.jsx';
 
 const NIVEIS = [['facil', 'Fácil', '🌱'], ['medio', 'Médio', '⚡'], ['dificil', 'Difícil', '🔥']];
 const TEMPOS = [[null, 'Padrão (10 min)'], [8, '8 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']];
@@ -21,6 +22,7 @@ export default function TelaSolo({ token, api, aoPraticarEstacao, estacaoInicial
   const [pronta, setPronta] = useState(null);
   const [hist, setHist] = useState([]);
   const [girando, setGirando] = useState(false);
+  const [modo, setModo] = useState(null);   // qual botão está trabalhando: gerar | banco | pronta
 
   const sortear = useCallback(async () => {
     setGirando(true); setErro('');
@@ -31,7 +33,7 @@ export default function TelaSolo({ token, api, aoPraticarEstacao, estacaoInicial
   useEffect(() => { sortear(); carregarHist(); }, [sortear, carregarHist]);
 
   const iniciar = async () => {
-    setGerando(true); setErro(''); setPronta(null);
+    setModo('gerar'); setGerando(true); setErro(''); setPronta(null);
     try {
       const s = info?.sugestao;
       const corpo = { dificuldade: dif, ...(tempo ? { tempo } : {}), ...(s ? { tema: s.tema, area: s.area } : {}) };
@@ -41,12 +43,15 @@ export default function TelaSolo({ token, api, aoPraticarEstacao, estacaoInicial
     setGerando(false);
   };
 
-  const comPaciente = async (corpo) => {
-    setErro(''); setGerando(true);
-    try { const r = await api('/api/solo/praticar', { metodo: 'POST', token, corpo }); setExec(r.execucao_id); } catch (e) { setErro(e.message); }
+  const comPaciente = async (corpo, qual = 'banco') => {
+    setErro(''); setModo(qual); setGerando(true);
+    try { const r = await api('/api/solo/praticar', { metodo: 'POST', token, corpo }); setExec(r.execucao_id); } catch (e) {
+      // estação que veio de outra tela (bloco de 5, sugestão…) e não existe mais ou é de outra conta: explica e segue
+      setErro(e.codigo === 'ESTACAO_INEXISTENTE' ? 'Essa estação não está mais disponível para você. Gere uma nova ou sorteie uma do banco.' : e.message);
+    }
     setGerando(false);
   };
-  useEffect(() => { if (estacaoInicial) { aoConsumir?.(); comPaciente({ estacao_id: estacaoInicial }); } }, [estacaoInicial]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (estacaoInicial) { aoConsumir?.(); comPaciente({ estacao_id: estacaoInicial }, 'pronta'); } }, [estacaoInicial]); // eslint-disable-line react-hooks/exhaustive-deps
   const s = info?.sugestao;
   if (exec) return <PraticaIA execId={exec} token={token} api={api} aoSair={() => { setExec(null); carregarHist(); }} aoNova={() => { setExec(null); setPronta(null); carregarHist(); }} />;
   return (
@@ -58,7 +63,7 @@ export default function TelaSolo({ token, api, aoPraticarEstacao, estacaoInicial
         <span className="solo-dado" aria-hidden="true">🎲</span>
         {s ? (<div><p className="solo-area">{s.area_nome}</p><h3 data-testid="solo-tema">{s.tema}</h3><p className="sub">{s.motivo}</p></div>)
           : (<div><h3>Tema surpresa</h3><p className="sub">Ainda sem histórico: a IA escolhe um tema para começar.</p></div>)}
-        <button type="button" className="btn mini" onClick={sortear} disabled={gerando || girando} data-testid="solo-sortear">Sortear outro</button>
+        <BotaoIcone icone="dado" rotulo="Sortear outro tema" dica="A IA escolhe outro tema entre os que você mais precisa treinar" onClick={sortear} disabled={gerando || girando} ocupado={girando} data-testid="solo-sortear" />
       </section>
 
       <fieldset className="solo-niveis">
@@ -73,9 +78,12 @@ export default function TelaSolo({ token, api, aoPraticarEstacao, estacaoInicial
 
       {erro && <p className="erro" role="alert">{erro}</p>}
       {info && info.ia === false && <p className="erro" role="alert">A IA não está configurada neste servidor. Peça ao administrador para configurá-la.</p>}
-      <button type="button" className="btn menta solo-ir" onClick={iniciar} disabled={gerando || (info && info.ia === false)} data-testid="solo-iniciar">{gerando ? 'A IA está montando a estação…' : 'Gerar e praticar'}</button>
-
-      <button type="button" className="btn" onClick={() => comPaciente({})} disabled={gerando} data-testid="solo-banco">🎲 Estação aleatória do banco com paciente IA</button>
+      <FilaBotoes>
+        <BotaoIcone icone="varinha" destaque rotulo="Gerar e praticar" textoOcupado="A IA está montando a estação…" dica="A IA cria uma estação nova com este tema, na dificuldade e no tempo escolhidos"
+          onClick={iniciar} disabled={gerando || (info && info.ia === false)} ocupado={gerando && modo === 'gerar'} data-testid="solo-iniciar" />
+        <BotaoIcone icone="banco" rotulo="Estação aleatória do banco" textoOcupado="Preparando o paciente IA…" dica="Sorteia uma estação já pronta do banco e o Epi faz o paciente"
+          onClick={() => comPaciente({}, 'banco')} disabled={gerando} ocupado={gerando && modo === 'banco'} data-testid="solo-banco" />
+      </FilaBotoes>
 
       {pronta && (
         <section className="solo-pronta" data-testid="solo-pronta">
@@ -83,15 +91,18 @@ export default function TelaSolo({ token, api, aoPraticarEstacao, estacaoInicial
           <p className="sub">O nome fica em segredo até você terminar, como na prova.</p>
           <p className="sub">{AREAS[pronta.area]} · {pronta.tempo_min} min · {pronta.itens} itens de checklist</p>
           {pronta.avisos?.map((a) => <p key={a} className="sub">⚠ {a}</p>)}
-          <button type="button" className="btn menta" onClick={() => comPaciente({ estacao_id: pronta.estacao_id })} disabled={gerando} data-testid="solo-praticar">Praticar agora com paciente IA</button>{' '}
-          <button type="button" className="btn" onClick={() => aoPraticarEstacao?.(pronta.estacao_id)} data-testid="solo-sala">Praticar com outra pessoa</button>
+          <FilaBotoes className="esq">
+            <BotaoIcone icone="solo" destaque rotulo="Praticar agora com o paciente IA" textoOcupado="Preparando o paciente IA…" dica="O Epi faz o paciente e corrige no final"
+              onClick={() => comPaciente({ estacao_id: pronta.estacao_id }, 'pronta')} disabled={gerando} ocupado={gerando && modo === 'pronta'} data-testid="solo-praticar" />
+            <BotaoIcone icone="sala" rotulo="Praticar com outra pessoa" dica="Abre uma sala com vídeo com esta estação na fila" onClick={() => aoPraticarEstacao?.(pronta.estacao_id)} data-testid="solo-sala" />
+          </FilaBotoes>
         </section>)}
 
       {hist.length > 0 && (
         <section><h3>Últimas práticas solo</h3>
           <ul className="solo-hist">{hist.map((h) => (
             <li key={h.id}><b>{h.tema}</b> <span className="sub">{AREAS[h.area]} · {h.dificuldade} · {h.tempo_min} min · {new Date(h.criado_em).toLocaleDateString('pt-BR')}</span>
-              <button type="button" className="btn mini" onClick={() => aoPraticarEstacao?.(h.estacao_id)}>Praticar de novo</button></li>))}</ul></section>)}
+              <BotaoIcone tamanho="p" icone="repetir" rotulo="Praticar de novo" dica="Abre uma sala com esta estação" lado="baixo" onClick={() => aoPraticarEstacao?.(h.estacao_id)} /></li>))}</ul></section>)}
       <HistoricoEstacoes token={token} api={api} />
     </div>
   );

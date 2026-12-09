@@ -16,6 +16,7 @@ import Logo, { Wordmark } from './Logo.jsx';
 import Contagem, { recarregarProva } from './Contagem.jsx';
 import VideoFlutuante from './VideoFlutuante.jsx';
 import EpiAssistente from './EpiAssistente.jsx';
+import { bloco } from './bloco.js';
 import { chamada } from './chamada.js';
 import Mesa from './Mesa.jsx';
 import { GRUPOS, RESUMO, TELAS, useEstadoMesa, useJanelas, useAvisos } from './useMesa.js';
@@ -852,7 +853,7 @@ export default function App() {
   const guardar = (r) => { localStorage.setItem('rp-auth', JSON.stringify(r)); setSessaoAuth(r); };
   const entrar = (r) => { guardar(r); setTela('painel'); setAviso(''); };
   const abrirAnalise = (id) => { setAnaliseId(id); setTela('analise'); };
-  const sair = (motivo = '') => { chamada.sair(); try { sessionStorage.removeItem('rv_modo_ok'); } catch { /* sem storage */ } setEscolheu(false); localStorage.removeItem('rp-auth'); setSessaoAuth(null); setSala(null); setTela('entrar'); setAviso(motivo); };
+  const sair = (motivo = '') => { chamada.sair(); bloco.limpar(); try { sessionStorage.removeItem('rv_modo_ok'); } catch { /* sem storage */ } setEscolheu(false); localStorage.removeItem('rp-auth'); setSessaoAuth(null); setSala(null); setTela('entrar'); setAviso(motivo); };
   const abrirSala = (id, papel) => { setSala({ id, papel }); setTela('sala'); };
   // atalho direto que o Epi oferece: abre a tela (e a aba, quando houver)
   const irParaEpi = (t, aba) => { if (aba) setComando({ tela: t, aba, n: Date.now() }); setTela(t); };
