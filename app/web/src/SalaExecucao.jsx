@@ -3,6 +3,7 @@
 // Nada daqui altera a nota: as sugestões só ajudam o avaliador, que continua marcando o checklist.
 import TextoEstacao, { formatarTexto } from './TextoEstacao.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import BotaoIcone from './BotaoIcone.jsx';
 import { criarTranscritor, podeTranscrever } from './transcricao.js';
 import { detectarPedidos } from './pedidos.js';
 
@@ -112,7 +113,7 @@ export function CartasEstacao({ cartas, papel, segmentos = [] }) {
               <details key={tipo} className="sl-grupo" open data-grupo={tipo}>
                 <summary><span aria-hidden="true">{ic}</span> {nome} <em>{lista.length - pend.length}/{lista.length} liberado(s)</em></summary>
                 {lista.map(cartaMat)}
-                {pend.length > 1 && <button type="button" className="btn mini" disabled={ocupado} onClick={() => liberar(pend.map((m) => m.id))}>Liberar todos deste grupo</button>}
+                {pend.length > 1 && <BotaoIcone icone="liberar" rotulo="Liberar todos deste grupo" dica="Mostra ao candidato todos os cartões deste grupo" tamanho="p" disabled={ocupado} onClick={() => liberar(pend.map((m) => m.id))} />}
               </details>
             );
           })}
@@ -152,8 +153,8 @@ export function TranscricaoCandidato({ execId, api, token, aoFala }) {
     <div className="sl-transc" data-testid="transcricao-candidato" data-estado={estado}>
       <span className={`sl-led ${estado}`} aria-hidden="true" />
       <span role="status">{possivel ? rotulo : 'Este navegador não consegue transcrever a fala.'}</span>
-      {possivel && estado !== 'ouvindo' && estado !== 'encerrada' && <button type="button" className="btn mini menta" onClick={iniciar}>Iniciar transcrição</button>}
-      {possivel && estado === 'ouvindo' && <button type="button" className="btn mini" onClick={() => tr.current?.parar()}>Parar</button>}
+      {possivel && estado !== 'ouvindo' && estado !== 'encerrada' && <BotaoIcone icone="falar" rotulo="Iniciar transcrição" dica="Transcreve só a sua voz, só durante a estação" tamanho="p" destaque onClick={iniciar} />}
+      {possivel && estado === 'ouvindo' && <BotaoIcone icone="parar" rotulo="Parar" dica="Para a transcrição" tamanho="p" onClick={() => tr.current?.parar()} />}
       {fala.texto && estado === 'ouvindo' && <p className={`sub sl-fala${fala.parcial ? ' parcial' : ''}`}>{fala.texto}</p>}
       <p className="sub">Só a sua voz é transcrita, apenas durante a estação, para conferir o que foi dito com o checklist.</p>
     </div>

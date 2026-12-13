@@ -1,6 +1,7 @@
 // Ciclos de estações: salas permanentes, papéis, fim de estação, pedidos de papel, ciclos pausados.
 // O servidor decide tudo (regras no banco); aqui só mostramos o estado que ele nos manda e chamamos as ações.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import BotaoIcone from './BotaoIcone.jsx';
 import { io } from 'socket.io-client';
 import { chamada, useChamada } from './chamada.js';
 import CartasTrilho, { PainelEstacao } from './CartasTrilho.jsx';
@@ -59,13 +60,13 @@ export default function TelaCiclos({ token, usuario, api, sugestao, aoRevisar, a
         <label className="campo"><span>Nome da sala</span><input value={nomeNova} onChange={(e) => setNomeNova(e.target.value)} maxLength={60} placeholder="ex.: Treino de sábado" /></label>
         <label className="campo"><span>Desfazer se ficar vazia por</span>
           <Seletor value={prazo} onChange={(e) => setPrazo(e.target.value)}>{PRAZOS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</Seletor></label>
-        <button className="btn" onClick={criar} disabled={ocupado}>Criar sala</button>
+        <BotaoIcone icone="sala" rotulo="Criar sala" dica="Cria uma sala e você vira o chefe" onClick={criar} disabled={ocupado} />
         <p className="sub">Os ciclos de estações são criados depois, já dentro da sala.</p>
       </section>
       <label className="campo"><span>Código da sala</span>
         <input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="cole o código aqui" autoComplete="off" />
       </label>
-      <button className="btn menta" onClick={entrar} disabled={ocupado || !codigo.trim()}>Entrar na sala</button>
+      <BotaoIcone icone="entrar" rotulo="Entrar na sala" dica="Entra pela sala do código digitado" destaque onClick={entrar} disabled={ocupado || !codigo.trim()} />
       {erro && <p className="aviso" role="alert">{erro}</p>}
     </div>
   );
@@ -235,7 +236,7 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
     return [...m.entries()];
   }, [estacoes]);
 
-  if (!est) return <div className="tela sl"><p className="sub" role="status">{erro || 'Entrando na sala…'}</p>{erro && <button className="btn mini" onClick={aoSair}>Voltar</button>}</div>;
+  if (!est) return <div className="tela sl"><p className="sub" role="status">{erro || 'Entrando na sala…'}</p>{erro && <BotaoIcone icone="voltar" rotulo="Voltar" dica="Volta à lista de salas" tamanho="p" onClick={aoSair} />}</div>;
 
   const souAdmin = meu === 'admin';
   const podeConvidar = souAdmin || Boolean(est.participantes.find((p) => p.usuario_id === eu)?.e_avaliador);
@@ -259,7 +260,7 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
       ))}
       <label className="campo"><span>Grupo / nível de treino (opcional)</span><input list="sl-niveis" value={grupo} onChange={(e) => setGrupo(e.target.value)} maxLength={60} placeholder="ex.: Nível 2 · cronometrada" /></label>
       <datalist id="sl-niveis"><option value="Nível 1 · guiada" /><option value="Nível 2 · cronometrada" /><option value="Nível 3 · bloco misto" /></datalist>
-      <button type="button" className="btn mini" onClick={sortearBloco}>Sortear bloco misto (5 estações, áreas alternadas)</button>
+      <BotaoIcone icone="dado" rotulo="Sortear bloco misto" dica="5 estações sorteadas, alternando as áreas" tamanho="p" onClick={sortearBloco} />
     </div>
   );
 
@@ -285,8 +286,8 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
             {p.usuario_id !== eu && <AcoesUsuario usuarioId={p.usuario_id} nome={p.nome} api={api} token={token} salaId={salaId} aoFeito={carregar} />}
             {souAdmin && p.usuario_id !== eu && (
               <span className="acoes">
-                {p.papel !== 'candidato' && <button className="btn mini" disabled={emAndamento} onClick={() => agir(`/api/salas/${salaId}/candidato`, { usuario_id: p.usuario_id }, 'PATCH')}>Candidato</button>}
-                {!p.e_avaliador && <button className="btn mini" disabled={emAndamento} onClick={() => agir(`/api/salas/${salaId}/avaliador`, { usuario_id: p.usuario_id }, 'PATCH')}>Avaliador</button>}
+                {p.papel !== 'candidato' && <BotaoIcone icone="solo" rotulo="Tornar candidato" dica="Torna esta pessoa o candidato" tamanho="p" disabled={emAndamento} onClick={() => agir(`/api/salas/${salaId}/candidato`, { usuario_id: p.usuario_id }, 'PATCH')} />}
+                {!p.e_avaliador && <BotaoIcone icone="corrigir" rotulo="Tornar avaliador" dica="Torna esta pessoa avaliador(a)" tamanho="p" disabled={emAndamento} onClick={() => agir(`/api/salas/${salaId}/avaliador`, { usuario_id: p.usuario_id }, 'PATCH')} />}
                 <button className="btn mini" onClick={() => agir(`/api/salas/${salaId}/participantes/${p.usuario_id}/video`, { pausado: !p.video_pausado }, 'PATCH')}>{p.video_pausado ? 'Liberar vídeo' : 'Pausar vídeo'}</button>
               </span>
             )}
@@ -298,12 +299,12 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
         ) : null}
         {meu === 'candidato' && !emAndamento && <div className="acoes"><button type="button" className="btn mini" onClick={() => agir(`/api/salas/${salaId}/candidato/abandonar`)}>Deixar de ser candidato (passo a observar)</button></div>}
         {chefeAusente && !emAndamento && meu !== 'admin' && <div className="acoes"><button type="button" className="btn mini menta" data-testid="assumir-chefe" onClick={() => agir(`/api/salas/${salaId}/assumir-chefe`)}>O chefe saiu: assumir a chefia</button></div>}
-        {minhaSolicitacao && <div className="sl-linha"><span>Seu pedido ({PAPEL[minhaSolicitacao.papel]}) aguarda resposta.</span><button className="btn mini" onClick={() => agir(`/api/solicitacoes/${minhaSolicitacao.id}/cancelar`)}>Cancelar</button></div>}
+        {minhaSolicitacao && <div className="sl-linha"><span>Seu pedido ({PAPEL[minhaSolicitacao.papel]}) aguarda resposta.</span><BotaoIcone icone="recusar" rotulo="Cancelar" dica="Desiste de adicionar" tamanho="p" onClick={() => agir(`/api/solicitacoes/${minhaSolicitacao.id}/cancelar`)} /></div>}
         {pedidosPendentes > 0 && meu === 'admin' && (
           <div id="sl-pedidos"><h4>Pedidos de papel</h4>
             {est.solicitacoes.filter((x) => x.solicitante_id !== eu).map((x) => (
               <div key={x.id} className="sl-linha"><span>{x.nome} quer ser {PAPEL[x.papel]?.toLowerCase()}</span>
-                <span className="acoes"><button className="btn mini menta" onClick={() => agir(`/api/solicitacoes/${x.id}/decidir`, { aceitar: true })}>Aceitar</button><button className="btn mini" onClick={() => agir(`/api/solicitacoes/${x.id}/decidir`, { aceitar: false })}>Recusar</button></span></div>
+                <span className="acoes"><BotaoIcone icone="aprovar" rotulo="Aceitar" dica="Aceita o pedido" tamanho="p" destaque onClick={() => agir(`/api/solicitacoes/${x.id}/decidir`, { aceitar: true })} /><button className="btn mini" onClick={() => agir(`/api/solicitacoes/${x.id}/decidir`, { aceitar: false })}>Recusar</button></span></div>
             ))}
           </div>
         )}
@@ -315,7 +316,7 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
         <ConfigurarSala sala={est.sala} api={api} token={token} aoSalvar={carregar} />
         <label className="sl-op"><input type="checkbox" data-testid="opcao-apoio" checked={est.sala.apoio_cognitivo !== false} onChange={(e) => agir(`/api/salas/${salaId}/apoio-cognitivo`, { liberado: e.target.checked }, 'PATCH')} /> Permitir o apoio cognitivo (grafo da conduta) ao candidato</label>
         <label className="sl-op"><input type="checkbox" checked={est.sala.audio_observadores} onChange={(e) => agir(`/api/salas/${salaId}/audio-observadores`, { liberado: e.target.checked }, 'PATCH')} /> Liberar áudio dos observadores</label>
-        <button type="button" className="btn mini" onClick={() => { navigator.clipboard?.writeText(salaId); setAviso('Código da sala copiado.'); }}>Copiar o código da sala</button>
+        <BotaoIcone icone="copiar" rotulo="Copiar o código da sala" dica="Copia o código para mandar a quem vai entrar" tamanho="p" onClick={() => { navigator.clipboard?.writeText(salaId); setAviso('Código da sala copiado.'); }} />
       </>
     ),
     midia: <Solucionar resultado={diag} aoVerificar={verificarMidia} aoReligar={religarMidia} aberto setAberto={setAjudaAberta} />,
@@ -336,22 +337,22 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
           <>
             <p className="sub">O que fazer agora?</p>
             <div className="acoes">
-              <button className="btn mini menta" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'avancar' })} disabled={pendentes.length === 0}>Próxima estação</button>
-              <button className="btn mini" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'manter' })}>Manter papéis</button>
-              <button className="btn mini" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'inverter' })}>Inverter papéis</button>
-              <button className="btn mini" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'encerrar' })}>Encerrar ciclo</button>
+              <BotaoIcone icone="proximo" rotulo="Próxima estação" dica="Inicia a próxima estação da fila" tamanho="p" destaque onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'avancar' })} disabled={pendentes.length === 0} />
+              <BotaoIcone icone="repetir" rotulo="Manter papéis" dica="Segue com o mesmo candidato e avaliador" tamanho="p" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'manter' })} />
+              <BotaoIcone icone="inverter" rotulo="Inverter papéis" dica="Quem era candidato passa a avaliar e vice-versa" tamanho="p" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'inverter' })} />
+              <BotaoIcone icone="encerrar" rotulo="Encerrar ciclo" dica="Fecha o ciclo de estações" tamanho="p" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'encerrar' })} />
             </div>
           </>
         ) : (
           <>
             <p className="sub">Aguardando o chefe decidir o próximo passo. O vídeo continua aberto.</p>
-            {meu === 'candidato' && <div className="acoes"><button className="btn mini" data-testid="inverter-candidato" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'inverter' })}>Inverter papéis</button></div>}
+            {meu === 'candidato' && <div className="acoes"><BotaoIcone icone="inverter" rotulo="Inverter papéis" dica="Quem era candidato passa a avaliar e vice-versa" tamanho="p" data-testid="inverter-candidato" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'inverter' })} /></div>}
           </>
         )}
         {(meu === 'candidato' || euAvaliou(ultima, est, eu)) && <Autocorrecao key={ultima.id} execId={ultima.id} api={api} token={token} aoAdotar={async () => { await carregar(); try { const r = await api(`/api/salas/${salaId}/ultima-execucao`, { token }); setUltima(r.ultima ?? null); } catch { /* mantém */ } }} />}
         {euAvaliou(ultima, est, eu) && <LiberarTranscricao key={`lib-${ultima.id}`} execId={ultima.id} api={api} token={token} />}
-        {aoAnalise && (meu === 'candidato' || euAvaliou(ultima, est, eu)) && <button className="btn mini menta" onClick={() => aoAnalise(ultima.id)}>Ver análise completa da estação</button>}
-        {meu === 'candidato' && aoRevisar && <button className="btn mini menta" onClick={aoRevisar}>Registrar o que faltou (revisão)</button>}
+        {aoAnalise && (meu === 'candidato' || euAvaliou(ultima, est, eu)) && <BotaoIcone icone="analise" rotulo="Ver análise completa da estação" dica="Sua fala comparada a cada item do checklist" tamanho="p" destaque onClick={() => aoAnalise(ultima.id)} />}
+        {meu === 'candidato' && aoRevisar && <BotaoIcone icone="corrigir" rotulo="Registrar o que faltou" dica="Guarda o que faltou para virar revisão" tamanho="p" destaque onClick={aoRevisar} />}
       </div>
     ) : null,
     ciclo: (
@@ -359,7 +360,7 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
         {est.ciclos_pausados.length > 0 && est.ciclos_pausados.map((c) => (
           <div key={c.ciclo_id} className="sl-linha">
             <span>{c.execucao_pausada ? 'Estação pausada' : 'Ciclo pausado'} · {c.motivo ?? 'troca de papéis'}</span>
-            <button className="btn mini menta" onClick={() => agir(`/api/ciclos/${c.ciclo_id}/retomar`)}>Retomar</button>
+            <BotaoIcone icone="play" rotulo="Retomar" dica="Retoma o ciclo pausado" tamanho="p" destaque onClick={() => agir(`/api/ciclos/${c.ciclo_id}/retomar`)} />
           </div>
         ))}
         <BannerRandomico salaId={salaId} api={api} token={token} versao={est?.sala?.versao} souAdmin={souAdmin} podeSeguir={souAdmin && !emAndamento && Boolean(ultima)} aoMudou={carregar} />
@@ -372,20 +373,20 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
                 {souAdmin && (
                   <span className="acoes">
                     {i.estado === 'pendente' && <button className="btn mini" onClick={() => agir(`/api/ciclos/${ciclo.id}/itens/${i.id}/liberar`, { liberada: !i.liberada }, 'PATCH')}>{i.liberada ? 'Bloquear' : 'Liberar'}</button>}
-                    {i.estado === 'pendente' && !emAndamento && <button className="btn mini menta" onClick={() => agir(`/api/ciclos/${ciclo.id}/execucoes`, { item_id: i.id })}>Iniciar</button>}
+                    {i.estado === 'pendente' && !emAndamento && <BotaoIcone icone="play" rotulo="Iniciar" dica="Começa esta estação agora" tamanho="p" destaque onClick={() => agir(`/api/ciclos/${ciclo.id}/execucoes`, { item_id: i.id })} />}
                   </span>
                 )}
               </div>
             ))}
-            {souAdmin && !emAndamento && !ultima && <button className="btn mini" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'encerrar' })}>Encerrar este ciclo</button>}
-            {souAdmin && (<><h4>Adicionar estações</h4>{seletor}<button className="btn mini" disabled={escolhidas.length === 0} onClick={() => adicionar(false)}>Adicionar ao ciclo</button>
+            {souAdmin && !emAndamento && !ultima && <BotaoIcone icone="encerrar" rotulo="Encerrar este ciclo" dica="Fecha o ciclo sem estações pendentes" tamanho="p" onClick={() => agir(`/api/ciclos/${ciclo.id}/proximo`, { acao: 'encerrar' })} />}
+            {souAdmin && (<><h4>Adicionar estações</h4>{seletor}<BotaoIcone icone="mais" rotulo="Adicionar ao ciclo" dica="Coloca as estações escolhidas na fila" tamanho="p" disabled={escolhidas.length === 0} onClick={() => adicionar(false)} />
               {repetidas && (
                 <div className="aviso" role="alert" data-testid="aviso-na-fila">
                   <b>{repetidas.msg}</b>
                   <ul>{repetidas.lista.map((r) => <li key={`${r.id}-${r.posicao}`}>«{r.titulo}» — {ROTULO_SITUACAO[r.situacao] ?? r.situacao} (posição {r.posicao})</li>)}</ul>
-                  <div className="acoes"><button type="button" className="btn mini menta" onClick={() => adicionar(true)}>Duplicar a prática</button>
-                    {escolhidas.length > repetidas.lista.length && <button type="button" className="btn mini" onClick={soAsNovas}>Só as outras</button>}
-                    <button type="button" className="btn mini" onClick={() => setRepetidas(null)}>Cancelar</button></div>
+                  <div className="acoes"><BotaoIcone icone="repetir" rotulo="Duplicar a prática" dica="Coloca de novo as que já estão na fila" tamanho="p" destaque onClick={() => adicionar(true)} />
+                    {escolhidas.length > repetidas.lista.length && <BotaoIcone icone="mais" rotulo="Só as outras" dica="Adiciona só as estações que ainda não estão na fila" tamanho="p" onClick={soAsNovas} />}
+                    <BotaoIcone icone="recusar" rotulo="Cancelar" dica="Desiste de adicionar" tamanho="p" onClick={() => setRepetidas(null)} /></div>
                 </div>)}</>)}
           </div>
         ) : souAdmin ? (
@@ -463,7 +464,7 @@ function Sala({ salaId, token, usuario, api, aoSair, sugestao, aoRevisar, aoAnal
                       </span>
                     </div>
                   ))}
-                  <button className="btn" onClick={finalizar}>Finalizar estação</button>
+                  <BotaoIcone icone="encerrar" rotulo="Finalizar estação" dica="Calcula a nota e mostra o resultado a todos" destaque onClick={finalizar} />
                 </>
               )}
               <CancelarEstacao execId={exe.id} euAvalio={euAvalio} souCandidato={souCand} agir={agir} salaId={salaId} />
@@ -494,7 +495,7 @@ function CancelarEstacao({ execId, euAvalio, souCandidato, agir, salaId }) {
           <div role="alertdialog" aria-label="Confirmar cancelamento">
             <p><b>{euAvalio ? 'Cancelar esta estação?' : 'Abandonar a estação?'}</b> Ela <u>não</u> conta como feita, não gera nota nem feedback e a fala transcrita é apagada. Poderá ser refeita.{!euAvalio && ' Você passa a observador.'}</p>
             {euAvalio && <label className="sl-op"><input type="checkbox" checked={liberar} onChange={(e) => setLiberar(e.target.checked)} /> Tirar a pessoa do papel de candidato (passa a observador)</label>}
-            <div className="acoes"><button type="button" className="btn mini coral" onClick={confirmar}>Sim, {euAvalio ? 'cancelar' : 'abandonar'}</button><button type="button" className="btn mini" onClick={() => setPasso(0)}>Voltar</button></div>
+            <div className="acoes"><button type="button" className="btn mini coral" onClick={confirmar}>Sim, {euAvalio ? 'cancelar' : 'abandonar'}</button><BotaoIcone icone="voltar" rotulo="Voltar" dica="Volta à lista de salas" tamanho="p" onClick={() => setPasso(0)} /></div>
           </div>
         )}
     </div>

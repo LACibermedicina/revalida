@@ -2,6 +2,7 @@
 // comparação com outras estações, fala transcrita × marcação do avaliador, revisão da nota, cartões de revisão, trilha
 // e uma nova estação com outra abordagem. Abre a partir do Início, do fim da estação na sala e do caderno de erros.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import BotaoIcone from './BotaoIcone.jsx';
 import { PainelQuadros } from './Quadros.jsx';
 import './quadros.css';
 import './analise.css';
@@ -158,7 +159,7 @@ export default function TelaAnalise({ execId, token, api, aoVoltar, aoPraticar, 
             )}
           </div>
         ))}
-        {d.pode_revisar_nota && !revisando && <button type="button" className="btn mini" onClick={iniciarRevisao}>Revisar a nota com base na fala</button>}
+        {d.pode_revisar_nota && !revisando && <BotaoIcone icone="corrigir" rotulo="Revisar a nota com base na fala" dica="Rever a nota usando a transcrição" tamanho="p" onClick={iniciarRevisao} />}
         {revisando && <div className="acoes"><button type="button" className="btn mini menta" disabled={!!ocupado} onClick={salvarRevisao}>Salvar nova nota</button><button type="button" className="btn mini" onClick={() => setRevisando(null)}>Cancelar</button></div>}
       </>
     ) },
@@ -185,18 +186,18 @@ export default function TelaAnalise({ execId, token, api, aoVoltar, aoPraticar, 
       <>
           <ol className="an-trilha">
             <li><b>Cartões de revisão</b><span>Um cartão por ponto escolhido, ligado a esta estação e ao tema, na sua repetição espaçada.</span>
-              <div className="acoes"><button type="button" className="btn mini menta" disabled={!!ocupado || escolhidos.length === 0} onClick={gerarCartoes('pep')}>Cartões do checklist</button>
+              <div className="acoes"><BotaoIcone icone="cartoes" rotulo="Cartões do checklist" dica="Cartões com os itens marcados" tamanho="p" destaque disabled={!!ocupado || escolhidos.length === 0} onClick={gerarCartoes('pep')} />
                 <button type="button" className="btn mini" disabled={!!ocupado || escolhidos.length === 0} onClick={gerarCartoes('ia')}>{ocupado === 'cartoes-ia' ? 'Gerando…' : 'Cartões por IA'}</button>
-                <button type="button" className="btn mini" disabled={!!ocupado} onClick={gerarCartoes('pep', true)}>Cartões da estação inteira</button>
-                {cartoes?.tema_id && cartoes.total > 0 && aoCartoes && <button type="button" className="btn mini" onClick={() => aoCartoes(cartoes.tema_id)}>Estudar agora</button>}
-                {aoCartoes && <button type="button" className="btn mini" onClick={() => aoCartoes(null, 'biblioteca')}>Biblioteca de revisão</button>}</div></li>
+                <BotaoIcone icone="cartoes" rotulo="Cartões da estação inteira" dica="Cartões com todo o checklist da estação" tamanho="p" disabled={!!ocupado} onClick={gerarCartoes('pep', true)} />
+                {cartoes?.tema_id && cartoes.total > 0 && aoCartoes && <BotaoIcone icone="estudo" rotulo="Estudar agora" dica="Abre os cartões criados" tamanho="p" onClick={() => aoCartoes(cartoes.tema_id)} />}
+                {aoCartoes && <BotaoIcone icone="estudo" rotulo="Biblioteca de revisão" dica="Todos os cartões das suas estações" tamanho="p" onClick={() => aoCartoes(null, 'biblioteca')} />}</div></li>
             <li><b>Resumo específico</b><span>{d.temas[0] ? `Gere um resumo de “${d.temas[0].nome}” com foco em: ${escolhidos[0]?.descricao ?? 'seus pontos fracos'}.` : 'Cadastre ou gere o tema desta estação no mapa.'}</span>
-              {d.temas[0] && aoCartoes && <div className="acoes"><button type="button" className="btn mini" onClick={() => aoCartoes(d.temas[0].id, 'mapa')}>Abrir no mapa</button></div>}</li>
+              {d.temas[0] && aoCartoes && <div className="acoes"><BotaoIcone icone="globo" rotulo="Abrir no mapa" dica="Mostra o tema no mapa e no fluxograma" tamanho="p" onClick={() => aoCartoes(d.temas[0].id, 'mapa')} /></div>}</li>
             <li><b>Refazer agora</b><span>A correção termina com uma nova tentativa, sem consultar o checklist.</span>
-              {aoPraticar && <div className="acoes"><button type="button" className="btn mini" onClick={() => aoPraticar(e.estacao_id)}>Praticar de novo</button></div>}</li>
+              {aoPraticar && <div className="acoes"><BotaoIcone icone="repetir" rotulo="Praticar de novo" dica="Abre uma sala com esta estação" tamanho="p" onClick={() => aoPraticar(e.estacao_id)} /></div>}</li>
             <li><b>Outra abordagem</b><span>A IA cria uma estação nova com o mesmo conteúdo, dando ênfase aos pontos escolhidos.</span>
               <label className="campo"><span>Como mudar o caso (opcional)</span><input value={abordagem} maxLength={300} onChange={(ev) => setAbordagem(ev.target.value)} placeholder="Ex.: paciente chega pelo pronto-socorro, com acompanhante" /></label>
-              <div className="acoes"><button type="button" className="btn mini" disabled={!!ocupado} onClick={novaEstacao}>{ocupado === 'nova' ? 'Criando…' : 'Gerar nova estação'}</button></div></li>
+              <div className="acoes"><BotaoIcone icone="varinha" rotulo="Gerar nova estação" dica="A IA cria outra estação focada no que você escolheu" tamanho="p" textoOcupado="Criando…" ocupado={ocupado === 'nova'} disabled={!!ocupado} onClick={novaEstacao} /></div></li>
             <li><b>Voltar depois</b><span>{d.trilha.passos.find((p) => p.tipo === 'reteste')?.em ? `Reteste sugerido a partir de ${data(d.trilha.passos.find((p) => p.tipo === 'reteste').em)}.` : 'Reteste depois de alguns dias para confirmar a consolidação.'}</span></li>
           </ol>
           <p className="sub">{d.cartoes_da_estacao} cartão(ões) desta estação já estão na sua trilha de estudo.</p>

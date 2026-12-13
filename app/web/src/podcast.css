@@ -1,5 +1,5 @@
 /* Podcast e Rádio Revalida — cores animadas com movimento reduzido respeitado */
-.pc-tela{display:grid;gap:14px;padding-bottom:140px}
+.pc-tela{display:grid;gap:14px;padding-bottom:140px;align-content:start}
 .pc-cab{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--mar),var(--uva),var(--menta),var(--mar));background-size:300% 100%;animation:pc-flui 14s linear infinite}
 .pc-cab h2{margin:0;color:#fff}.pc-cab .sub{color:#ffffffd0;margin:2px 0 0}
 .pc-radia{width:52px;height:52px;color:#fff;flex:none}.pc-radio-topo .pc-radia{color:var(--mar);width:64px;height:64px}

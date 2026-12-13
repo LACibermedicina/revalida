@@ -295,6 +295,150 @@ const D = {
     <path d="M23 34v7M17 42h12" stroke="#8C9BB3" strokeWidth="2.6" strokeLinecap="round" />
     <ellipse cx="20" cy="10" rx="3" ry="2" fill={b} />
   </>,
+  // Praticar: botão de play fofinho
+  play: (f, b) => <>
+    <circle className="px-play" cx="24" cy="24" r="18" fill={f('verde')} {...L} />
+    <path d="M20 15.5c0-1.6 1.7-2.5 3-1.6l10.4 7.4a2 2 0 0 1 0 3.3L23 32.1c-1.3.9-3-.1-3-1.6z" fill="#fff" />
+    <ellipse cx="17" cy="13" rx="6" ry="2" fill={b} />
+  </>,
+  // Excluir: lixeira com a tampa que abre
+  lixeira: (f, b) => <>
+    <path d="M11 17h26l-2.4 22.5a4 4 0 0 1-4 3.5H17.4a4 4 0 0 1-4-3.5z" fill={f('cinza')} {...L} />
+    <path d="M19 22v15M24 22v15M29 22v15" stroke="#8C9BB3" strokeWidth="2.2" strokeLinecap="round" />
+    <g className="px-tampa"><rect x="8" y="11" width="32" height="6" rx="3" fill={f('vermelho')} {...L} /><rect x="19" y="7" width="10" height="5" rx="2.5" fill={f('vermelho')} {...L} /></g>
+    <ellipse cx="16" cy="13" rx="5" ry="1.2" fill={b} />
+  </>,
+  // Abrir: pasta amarela com folha saindo
+  abrir: (f, b) => <>
+    <path d="M6 14a4 4 0 0 1 4-4h9l4 4h15a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill={f('laranja')} {...L} />
+    <g className="px-folha-sai"><rect x="13" y="9" width="22" height="20" rx="3" fill={f('papel')} {...L} /><path d="M17 15h14M17 20h10" stroke="#C7D3E3" strokeWidth="2" strokeLinecap="round" /></g>
+    <path d="M4.5 22a3 3 0 0 1 3-3.5h33a3 3 0 0 1 3 3.5l-2 15.5a4 4 0 0 1-4 3.5H10.5a4 4 0 0 1-4-3.5z" fill={f('amarelo')} {...L} />
+    <ellipse cx="14" cy="22" rx="6" ry="1.5" fill={b} />
+  </>,
+  // Script do ator: pergaminho com falas
+  script: (f, b) => <>
+    <rect x="10" y="9" width="28" height="30" rx="3" fill={f('creme')} {...L} />
+    <rect x="7" y="6" width="34" height="7" rx="3.5" fill={f('marrom')} {...L} /><rect x="7" y="35" width="34" height="7" rx="3.5" fill={f('marrom')} {...L} />
+    <g className="px-falas"><path d="M15 19h8" stroke="#3D9BFF" strokeWidth="2.4" strokeLinecap="round" /><path d="M15 24h18" stroke="#C7D3E3" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M15 29h8" stroke="#FF6FA8" strokeWidth="2.4" strokeLinecap="round" /><path d="M25 29h8" stroke="#C7D3E3" strokeWidth="2.2" strokeLinecap="round" /></g>
+    <ellipse cx="17" cy="8" rx="6" ry="1.2" fill={b} />
+  </>,
+  // Aprovar / aceitar: bolota verde com visto
+  aprovar: (f, b) => <>
+    <circle cx="24" cy="24" r="18" fill={f('verde')} {...L} />
+    <path className="px-chk0" d="M15.5 24.5l6 6 11-12" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    <ellipse cx="17" cy="13" rx="6" ry="2" fill={b} />
+  </>,
+  // Recusar / cancelar: bolota vermelha com X
+  recusar: (f, b) => <>
+    <circle cx="24" cy="24" r="18" fill={f('vermelho')} {...L} />
+    <g className="px-xis"><path d="M17 17l14 14M31 17 17 31" stroke="#fff" strokeWidth="5" strokeLinecap="round" /></g>
+    <ellipse cx="17" cy="13" rx="6" ry="2" fill={b} />
+  </>,
+  // Importar: caixa recebendo uma seta
+  importar: (f, b) => <>
+    <path d="M6 24h10l3 5h10l3-5h10v14a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill={f('creme')} {...L} />
+    <g className="px-desce"><path d="M24 4v15" stroke="#2F7FF0" strokeWidth="5" strokeLinecap="round" /><path d="M16.5 14 24 22l7.5-8z" fill={f('azul')} {...L} /></g>
+  </>,
+  // Exportar: caixa com seta saindo
+  exportar: (f, b) => <>
+    <path d="M6 24h10l3 5h10l3-5h10v14a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill={f('creme')} {...L} />
+    <g className="px-sobe"><path d="M24 23V9" stroke="#14945A" strokeWidth="5" strokeLinecap="round" /><path d="M16.5 11 24 3l7.5 8z" fill={f('verde')} {...L} /></g>
+  </>,
+  // Salvar: disquete
+  salvar: (f, b) => <>
+    <path d="M8 11a4 4 0 0 1 4-4h20l8 8v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill={f('azul')} {...L} />
+    <rect x="15" y="7" width="15" height="10" rx="2" fill={f('papel')} {...L} /><rect x="25" y="9" width="3" height="6" rx="1" fill="#2B3A57" />
+    <rect className="px-etiqueta" x="13" y="24" width="22" height="13" rx="2.5" fill={f('papel')} {...L} />
+    <ellipse cx="14" cy="10" rx="3" ry="1.2" fill={b} />
+  </>,
+  // Cartões de revisão: baralho de cartas em leque
+  cartoes: (f, b) => <>
+    <path className="px-carta1" d="M7 15.5 22 10l9 25-15 5.5z" fill={f('rosa')} {...L} />
+    <path className="px-carta2" d="M17 9h16a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" fill={f('papel')} {...L} />
+    <path d="M25 17l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill={f('ouro')} />
+    <path d="M19 33h12" stroke="#C7D3E3" strokeWidth="2" strokeLinecap="round" />
+  </>,
+  // Mapa: globinho girando
+  globo: (f, b) => <>
+    <circle cx="24" cy="24" r="18" fill={f('azul')} {...L} />
+    <g className="px-continentes"><path d="M13 16c4-2 7 0 7 3s-4 3-3 6 4 2 4 6-3 5-5 5c-3-3-6-8-6-12 0-3 1-6 3-8z" fill={f('verde')} />
+      <path d="M28 10c3 0 7 2 9 5-2 1-5 0-6 2s2 4 0 6-5 0-6-3 0-6 3-10z" fill={f('verde')} /><path d="M30 31c2-1 5 0 5 2s-2 4-4 4-3-4-1-6z" fill={f('verde')} /></g>
+    <ellipse cx="17" cy="13" rx="6" ry="2.2" fill={b} />
+  </>,
+  // Resumo: folha com marca-texto
+  resumo: (f, b) => <>
+    <path d="M11 8a3 3 0 0 1 3-3h15l8 8v27a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill={f('papel')} {...L} />
+    <path d="M29 5v8h8" fill={f('cinza')} {...L} />
+    <rect className="px-marca-texto" x="15" y="17" width="16" height="5" rx="2" fill="#FFE16B" />
+    <path d="M16 19.5h14M16 27h17M16 33h12" stroke="#8C9BB3" strokeWidth="2" strokeLinecap="round" />
+  </>,
+  // Expandir o mapa: rede de bolinhas ligadas
+  expandir: (f, b) => <>
+    <path d="M24 24 10 12M24 24l15-9M24 24l-1 17" stroke="#8C9BB3" strokeWidth="2.5" strokeLinecap="round" />
+    <g className="px-p1"><circle cx="10" cy="12" r="5" fill={f('rosa')} {...L} /></g>
+    <g className="px-p2"><circle cx="39" cy="15" r="5" fill={f('amarelo')} {...L} /></g>
+    <g className="px-p3"><circle cx="23" cy="41" r="5" fill={f('verde')} {...L} /></g>
+    <circle cx="24" cy="24" r="8" fill={f('azul')} {...L} /><ellipse cx="21" cy="20.5" rx="3" ry="1.4" fill={b} />
+  </>,
+  // Copiar: duas folhinhas
+  copiar: (f, b) => <>
+    <rect x="7" y="6" width="22" height="27" rx="4" fill={f('cinza')} {...L} />
+    <g className="px-copia"><rect x="18" y="15" width="22" height="27" rx="4" fill={f('papel')} {...L} /><path d="M23 23h12M23 29h12M23 35h7" stroke="#8FD0FF" strokeWidth="2.2" strokeLinecap="round" /></g>
+  </>,
+  // Entrar: porta com seta entrando
+  entrar: (f, b) => <>
+    <rect x="20" y="5" width="22" height="38" rx="3" fill={f('marrom')} {...L} />
+    <path className="px-folha" d="M40 7l-14 3v33l14-2z" fill={f('azul')} {...L} /><circle cx="29.5" cy="26" r="1.5" fill="#FFD23F" />
+    <g className="px-entra"><path d="M4 24h15" stroke="#2FCB78" strokeWidth="4.5" strokeLinecap="round" /><path d="M14 18l6 6-6 6" stroke="#14945A" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
+  </>,
+  // Próxima: seta gordinha para a frente
+  proximo: (f, b) => <>
+    <g className="px-avanca"><path d="M6 18.5h18V9.5L43 24 24 38.5v-9H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" fill={f('verde')} {...L} />
+    <ellipse cx="14" cy="21" rx="6" ry="1.4" fill={b} /></g>
+  </>,
+  // Inverter papéis: duas setas trocando de lugar
+  inverter: (f, b) => <>
+    <g className="px-troca1"><path d="M6 13h26V6.5L43 15.5 32 24.5V18H6a2.5 2.5 0 0 1 0-5z" fill={f('azul')} {...L} /></g>
+    <g className="px-troca2"><path d="M42 35H16v6.5L5 32.5 16 23.5V30h26a2.5 2.5 0 0 1 0 5z" fill={f('laranja')} {...L} /></g>
+  </>,
+  // Encerrar / finalizar: bandeira quadriculada
+  encerrar: (f, b) => <>
+    <rect x="9" y="5" width="3.6" height="39" rx="1.8" fill={f('escuro')} {...L} />
+    <g className="px-bandeira"><path d="M12.5 7.5c6-3 11 3 17 0s7-1 10 0v17c-3-1-4-3-10 0s-11-3-17 0z" fill="#fff" {...L} />
+      <path d="M12.5 7.5v5.6c3-1.5 5.5-.7 8.5.6V8c-3-1.2-5.6-1.8-8.5-.5zM21 13.7v5.6c3 1.3 5.5 1.6 8.5.2v-5.6c-3 1.4-5.5 1.1-8.5-.2zM29.5 8v5.6c3.6-1.7 7-1.7 10 0V8c-3-1-6.4-1.7-10 0zM12.5 19.1v5.4c3-1.5 5.5-.7 8.5.6v-5.4c-3-1.3-5.5-2.1-8.5-.6zM29.5 19.5v5c3.8-1.8 7-1.6 10-.5v-5.4c-3-1.1-6.2-1-10 .9z" fill="#2B3A57" /></g>
+  </>,
+  // Bloquear: cadeado fechado
+  cadeado: (f, b) => <>
+    <path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#8C9BB3" strokeWidth="5" />
+    <rect className="px-trava" x="9" y="20" width="30" height="22" rx="6" fill={f('ouro')} {...L} />
+    <circle cx="24" cy="29" r="3" fill="#2B3A57" /><rect x="22.5" y="30" width="3" height="6" rx="1.5" fill="#2B3A57" />
+    <ellipse cx="17" cy="23" rx="5" ry="1.4" fill={b} />
+  </>,
+  // Liberar: cadeado aberto
+  liberar: (f, b) => <>
+    <path className="px-alca" d="M15 21v-6a9 9 0 0 1 17.5-3" fill="none" stroke="#8C9BB3" strokeWidth="5" strokeLinecap="round" />
+    <rect x="9" y="20" width="30" height="22" rx="6" fill={f('verde')} {...L} />
+    <circle cx="24" cy="29" r="3" fill="#14945A" /><rect x="22.5" y="30" width="3" height="6" rx="1.5" fill="#14945A" />
+    <ellipse cx="17" cy="23" rx="5" ry="1.4" fill={b} />
+  </>,
+  // Adicionar: bolota com mais
+  mais: (f, b) => <>
+    <circle className="px-play" cx="24" cy="24" r="18" fill={f('teal')} {...L} />
+    <path d="M24 15v18M15 24h18" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+    <ellipse cx="17" cy="13" rx="6" ry="2" fill={b} />
+  </>,
+  // Parar: placa de pare
+  parar: (f, b) => <>
+    <path className="px-play" d="M17 6h14l11 11v14L31 42H17L6 31V17z" fill={f('vermelho')} {...L} />
+    <rect x="16" y="20" width="16" height="8" rx="2" fill="#fff" />
+    <ellipse cx="18" cy="11" rx="5" ry="1.4" fill={b} />
+  </>,
+  // Ver em tabela / gráficos: gráfico de barras
+  grafico: (f, b) => <>
+    <rect x="6" y="6" width="36" height="36" rx="7" fill={f('papel')} {...L} />
+    <rect className="px-m1" x="12" y="24" width="6" height="12" rx="2" fill={f('azul')} /><rect className="px-m2" x="21" y="15" width="6" height="21" rx="2" fill={f('verde')} /><rect className="px-m3" x="30" y="20" width="6" height="16" rx="2" fill={f('laranja')} />
+  </>,
 };
 
 export const NOMES_ICONES = Object.keys(D);

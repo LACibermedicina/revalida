@@ -490,3 +490,8 @@
 @media (hover:none){.bi-nome{display:block;max-width:86px;margin-top:6px;text-align:center;font:600 .66rem/1.2 var(--corpo,Inter,sans-serif);color:var(--suave,#5B6B8C)}
   .bi-caixa:not(.bi-ocupado) .bi-dica{display:none}}
 @media (prefers-reduced-motion:reduce){.bi-dica,.bi-ocupado .bi::after{animation:none!important}}
+
+.bi-perigo .bi:hover{box-shadow:0 7px 0 #F6C9C4,0 14px 24px rgba(209,47,42,.16)}
+.bi-perigo .bi-dica{background:#8E2A24}.bi-perigo .bi-dica::after{border-top-color:#8E2A24}
+.acoes .bi-caixa,.es-acoes .bi-caixa{margin:2px 3px}
+.bi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

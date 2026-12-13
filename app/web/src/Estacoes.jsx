@@ -2,6 +2,7 @@
 // Serve a versão web e a desktop (o Electron abre esta mesma tela; os diálogos de arquivo são os do próprio navegador).
 // Tudo que vem da IA ou de arquivo entra como RASCUNHO e só vira estação depois que a pessoa revisa e publica.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import BotaoIcone from './BotaoIcone.jsx';
 import { CatalogoLista, CatalogoTemas, ImportarCaderno } from './Catalogo.jsx';
 import QuadroTema from './QuadroTema.jsx';
 import { ScriptEstudo } from './PraticaIA.jsx';
@@ -45,7 +46,7 @@ function AvisoDuplicada({ dup, aoUsarTitulo, aoPraticar }) {
       {dup.tipo === 'conteudo' ? ' O conteúdo é idêntico; para criar outra, mude o caso (paciente, cenário ou conduta).' : ' Use um título diferente.'}
       <div className="acoes" style={{ marginTop: 8 }}>
         {dup.tipo === 'titulo' && dup.sugestao_titulo && aoUsarTitulo && <button type="button" className="btn mini" onClick={() => aoUsarTitulo(dup.sugestao_titulo)}>Usar «{dup.sugestao_titulo}»</button>}
-        {ex.status === 'aprovada' && aoPraticar && <button type="button" className="btn mini menta" onClick={() => aoPraticar(ex.id)}>Praticar a que já existe</button>}
+        {ex.status === 'aprovada' && aoPraticar && <BotaoIcone icone="play" rotulo="Praticar a que já existe" dica="Abre a estação que já existe para praticar" tamanho="p" destaque onClick={() => aoPraticar(ex.id)} />}
       </div>
     </div>
   );
@@ -82,12 +83,12 @@ function Disponiveis({ token, api, usuario, aoPraticar, aoAbrir, aoPraticarIA, f
         {vistas.map((e) => (
           <li key={e.id} className="est-item"><div className="corpo"><b>{e.titulo}</b>
             <span className="sub">{nomeArea(e.area)} · {e.duracao_min} min{e.dificuldade ? ` · ${e.dificuldade}` : ''}{e.vezes_realizada ? ` · feita ${e.vezes_realizada}×` : ' · ainda não feita'}</span></div>
-            <div className="acoes">{moderador && <button type="button" className="btn mini" onClick={() => aoAbrir(e.id)}>Abrir</button>}
-              <button type="button" className="btn mini menta" onClick={() => aoPraticar?.(e.id)}>Praticar</button>
-              {favoritar && <button type="button" className="btn mini" data-testid="favoritar-estacao" aria-label={`Favoritar ${e.titulo} na mesa`} onClick={() => favoritar(e)}>★ Favoritar</button>}
-              {aoPraticarIA && <button type="button" className="btn mini" data-testid="praticar-ia" onClick={() => aoPraticarIA(e.id)}>Com paciente IA</button>}
-              {(e.vezes_realizada > 0 || moderador) && <button type="button" className="btn mini" data-testid="ver-script" onClick={() => setScriptDe(scriptDe === e.id ? null : e.id)}>Script do ator</button>}
-              {(e.minha || admin) && <button type="button" className="btn mini coral" data-testid="excluir-estacao" aria-label={`Excluir ${e.titulo}`} onClick={() => excluir(e)}>Excluir</button>}</div>
+            <div className="acoes">{moderador && <BotaoIcone icone="abrir" rotulo="Abrir" dica="Abre a estação para ver e editar" tamanho="p" onClick={() => aoAbrir(e.id)} />}
+              <BotaoIcone icone="play" rotulo="Praticar" dica="Pratica esta estação numa sala com vídeo" tamanho="p" destaque onClick={() => aoPraticar?.(e.id)} />
+              {favoritar && <BotaoIcone icone="pino" rotulo="★ Favoritar" dica="Fixa esta estação na sua mesa" tamanho="p" data-testid="favoritar-estacao" aria-label={`Favoritar ${e.titulo} na mesa`} onClick={() => favoritar(e)} />}
+              {aoPraticarIA && <BotaoIcone icone="solo" rotulo="Com paciente IA" dica="O Epi faz o paciente e corrige no final" tamanho="p" data-testid="praticar-ia" onClick={() => aoPraticarIA(e.id)} />}
+              {(e.vezes_realizada > 0 || moderador) && <BotaoIcone icone="script" rotulo="Script do ator" dica="Mostra o roteiro do ator para estudar" tamanho="p" data-testid="ver-script" onClick={() => setScriptDe(scriptDe === e.id ? null : e.id)} />}
+              {(e.minha || admin) && <BotaoIcone icone="lixeira" rotulo="Excluir" dica="Apaga esta estação (pede confirmação)" tamanho="p" className="bi-perigo" data-testid="excluir-estacao" aria-label={`Excluir ${e.titulo}`} onClick={() => excluir(e)} />}</div>
             {scriptDe === e.id && <div className="est-script"><ScriptEstudo estacaoId={e.id} api={api} token={token} /></div>}</li>
         ))}
       </ul>
@@ -107,9 +108,9 @@ function EmRevisao({ token, api, aoAbrir }) {
       {lista && lista.length === 0 && <p className="sub">Nenhuma estação aguardando revisão.</p>}
       {(lista ?? []).map((e) => (
         <div className="cartao item-adm" key={e.id}><b>{e.titulo}</b><small>{nomeArea(e.area)} · {e.origem} · {e.duracao_min} min</small>
-          <div className="acoes"><button type="button" className="btn mini" onClick={() => aoAbrir(e.id)}>Abrir</button>
-            <button type="button" className="btn mini menta" onClick={() => mudar(e.id, 'aprovada')}>Aprovar</button>
-            <button type="button" className="btn mini" onClick={() => mudar(e.id, 'rascunho')}>Devolver</button></div></div>))}
+          <div className="acoes"><BotaoIcone icone="abrir" rotulo="Abrir" dica="Abre a estação para ver e editar" tamanho="p" onClick={() => aoAbrir(e.id)} />
+            <BotaoIcone icone="aprovar" rotulo="Aprovar" dica="Publica a estação para todos" tamanho="p" destaque onClick={() => mudar(e.id, 'aprovada')} />
+            <BotaoIcone icone="voltar" rotulo="Devolver" dica="Devolve a estação ao autor como rascunho" tamanho="p" onClick={() => mudar(e.id, 'rascunho')} /></div></div>))}
     </div>
   );
 }
@@ -171,9 +172,9 @@ export default function TelaEstacoes({ token, usuario, api, comando, aoPraticar,
     <div className="tela est-tela">
       <div className="est-topo"><h2>Estações</h2>
         <div className="est-acoes" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="btn mini" onClick={() => abrir('novo')}>Nova</button>
-          <button type="button" className="btn mini menta" onClick={() => setVista('gerar')}>Gerar com IA</button>
-          <button type="button" className="btn mini" onClick={() => setVista('importar')}>Importar</button>
+          <BotaoIcone icone="criar" rotulo="Nova" dica="Cria uma estação do zero" tamanho="p" onClick={() => abrir('novo')} />
+          <BotaoIcone icone="varinha" rotulo="Gerar com IA" dica="A IA cria a estação por área, tema e dificuldade" tamanho="p" destaque onClick={() => setVista('gerar')} />
+          <BotaoIcone icone="importar" rotulo="Importar" dica="Lê PDF, imagem ou pacote .rvpack" tamanho="p" onClick={() => setVista('importar')} />
         </div>
       </div>
       <div className="ca-abas" role="tablist" aria-label="Seções das estações">
@@ -188,7 +189,7 @@ export default function TelaEstacoes({ token, usuario, api, comando, aoPraticar,
         <p className="sub">Tudo que vem de IA ou de arquivo entra como rascunho e só vira estação depois da sua revisão.</p>
         <div className="est-topo">
           <span className="sub">{lista ? `${lista.length} estaç${lista.length === 1 ? 'ão' : 'ões'}` : 'Carregando…'}</span>
-          <button type="button" ref={dicaExportar} className="btn mini" disabled={marcadas.size === 0} onClick={() => exportar([...marcadas])}>Exportar selecionadas ({marcadas.size})</button>
+          <BotaoIcone icone="exportar" rotulo={`Exportar selecionadas (${marcadas.size})`} dica="Baixa as estações marcadas num pacote .rvpack" tamanho="p" ref={dicaExportar} disabled={marcadas.size === 0} onClick={() => exportar([...marcadas])} />
         </div>
         <div className={`msg${msg.e ? ' e' : ''}`} role="status">{msg.t}</div>
         {lista && lista.length === 0 && <div className="cartao"><p className="sub">Você ainda não criou nenhuma estação. Comece por <b>Gerar com IA</b> ou <b>Nova</b>.</p></div>}
@@ -207,8 +208,8 @@ export default function TelaEstacoes({ token, usuario, api, comando, aoPraticar,
                     {x.incertos > 0 && <span className="tag conf">{x.incertos} a conferir</span>}
                   </div>
                 </div>
-                {x.status === 'aprovada' && aoPraticar && <button type="button" className="btn mini menta" onClick={() => aoPraticar(x.id)}>Praticar</button>}
-                <button type="button" className="btn mini coral" data-testid="excluir-estacao" aria-label={`Excluir ${x.titulo}`} onClick={() => excluirMinha(x)}>Excluir</button>
+                {x.status === 'aprovada' && aoPraticar && <BotaoIcone icone="play" rotulo="Praticar" dica="Pratica esta estação numa sala com vídeo" tamanho="p" destaque onClick={() => aoPraticar(x.id)} />}
+                <BotaoIcone icone="lixeira" rotulo="Excluir" dica="Apaga esta estação (pede confirmação)" tamanho="p" className="bi-perigo" data-testid="excluir-estacao" aria-label={`Excluir ${x.titulo}`} onClick={() => excluirMinha(x)} />
               </div>
             );
           })}
@@ -301,7 +302,7 @@ function Gerar({ token, api, ia, aoPronta, aoVoltar, aoPraticar }) {
         {ocupado && <Espera>Gerando a estação… isso pode levar até um minuto.</Espera>}
         <div className="msg e" role="alert">{erro}</div>
         <AvisoDuplicada dup={dup} aoPraticar={aoPraticar} />
-        <button type="button" className="btn menta" disabled={ocupado || semIA} onClick={gerar}>{ocupado ? 'Gerando…' : 'Gerar estação'}</button>
+        <BotaoIcone icone="varinha" rotulo="Gerar estação" dica="A IA monta a estação com o que você descreveu" destaque textoOcupado="Gerando…" ocupado={ocupado} disabled={ocupado || semIA} onClick={gerar} />
         <p className="est-ajuda">O texto é gerado por IA e pode conter erros clínicos. Ele fica como rascunho até você conferir e publicar.</p>
       </div>
     </div>
@@ -408,7 +409,7 @@ function Variacao({ base, token, api, ia, aoAbrir }) {
       </div>
       <label className="campo"><span>Orientações (opcional)</span><textarea value={f.instrucoes} maxLength={2000} onChange={set('instrucoes')} placeholder="Ex.: incluir diabetes como comorbidade" /></label>
       {erro && <div className="msg e" role="alert">{erro}</div>}
-      <button type="button" className="btn menta" disabled={ocupado || (ia && !ia.configurado)} onClick={criar}>{ocupado ? 'Criando variação…' : 'Criar variação'}</button>
+      <BotaoIcone icone="repetir" rotulo="Criar variação" dica="A IA cria outra versão do mesmo caso, com outra abordagem" destaque textoOcupado="Criando variação…" ocupado={ocupado} disabled={ocupado || (ia && !ia.configurado)} onClick={criar} />
     </details>
   );
 }
@@ -512,11 +513,11 @@ function Editor({ id, token, usuario, api, nota, aoVoltar, aoExportar, aoAbrir, 
                 <label className="est-check"><input type="checkbox" checked={p.critico} onChange={(ev) => setLista('pep', i, 'critico', ev.target.checked)} /> Item crítico</label>
                 <button type="button" className="btn mini" onClick={() => movPep(i, -1)} aria-label={`Subir item ${i + 1}`}>↑</button>
                 <button type="button" className="btn mini" onClick={() => movPep(i, 1)} aria-label={`Descer item ${i + 1}`}>↓</button>
-                <button type="button" className="btn mini coral" onClick={() => delPep(i)} aria-label={`Remover item ${i + 1}`}>Remover</button>
+                <BotaoIcone icone="lixeira" rotulo="Remover" dica="Remove este item do checklist" tamanho="p" className="bi-perigo" onClick={() => delPep(i)} aria-label={`Remover item ${i + 1}`} />
               </div>
             </div>
           ))}
-          <button type="button" className="btn mini" onClick={addPep}>+ Item do checklist</button>
+          <BotaoIcone icone="mais" rotulo="Item do checklist" dica="Adiciona um item ao checklist (PEP)" tamanho="p" onClick={addPep} />
         </div>
 
         <div className="est-bloco cartao">
@@ -530,10 +531,10 @@ function Editor({ id, token, usuario, api, nota, aoVoltar, aoExportar, aoAbrir, 
               </div>
               <label className="campo"><span>Libera quando o candidato…</span><input value={m.gatilho} maxLength={300} onChange={(ev) => setLista('materiais', i, 'gatilho', ev.target.value)} placeholder="Ex.: solicitar hemograma" /></label>
               <label className="campo"><span>Conteúdo (texto do exame/laudo)</span><textarea value={m.conteudo} maxLength={6000} onChange={(ev) => setLista('materiais', i, 'conteudo', ev.target.value)} /></label>
-              <button type="button" className="btn mini coral" onClick={() => delMat(i)}>Remover material</button>
+              <BotaoIcone icone="lixeira" rotulo="Remover material" dica="Remove este material" tamanho="p" className="bi-perigo" onClick={() => delMat(i)} />
             </div>
           ))}
-          <button type="button" className="btn mini" onClick={addMat}>+ Material extra</button>
+          <BotaoIcone icone="mais" rotulo="Material extra" dica="Adiciona um cartão de material (exame, imagem…)" tamanho="p" onClick={addMat} />
         </div>
       </fieldset>
 
@@ -547,10 +548,10 @@ function Editor({ id, token, usuario, api, nota, aoVoltar, aoExportar, aoAbrir, 
           Li e conferi todo o conteúdo (gerado por IA ou lido de um documento).</label>
       )}
       <div className="est-rodape">
-        {!leitura && <button type="button" className="btn mini" disabled={ocupado} onClick={aoSalvar}>Salvar rascunho</button>}
-        {!leitura && <button type="button" className="btn mini menta" disabled={ocupado || (exigeConferir && !conferi)} onClick={aoPublicar}>{publicaDireto ? 'Publicar' : 'Enviar para revisão'}</button>}
-        {meta.id && <button type="button" className="btn mini" disabled={ocupado} onClick={() => aoExportar(meta.id)}>Exportar</button>}
-        {meta.id && !leitura && <button type="button" className="btn mini coral" disabled={ocupado} onClick={aoExcluir}>Excluir</button>}
+        {!leitura && <BotaoIcone icone="salvar" rotulo="Salvar rascunho" dica="Guarda sem publicar" tamanho="p" disabled={ocupado} onClick={aoSalvar} />}
+        {!leitura && <BotaoIcone icone="enviar" rotulo={publicaDireto ? 'Publicar' : 'Enviar para revisão'} dica="Publica ou envia para a moderação revisar" tamanho="p" destaque disabled={ocupado || (exigeConferir && !conferi)} onClick={aoPublicar} />}
+        {meta.id && <BotaoIcone icone="exportar" rotulo="Exportar" dica="Baixa esta estação num pacote .rvpack" tamanho="p" disabled={ocupado} onClick={() => aoExportar(meta.id)} />}
+        {meta.id && !leitura && <BotaoIcone icone="lixeira" rotulo="Excluir" dica="Apaga esta estação (pede confirmação)" tamanho="p" className="bi-perigo" disabled={ocupado} onClick={aoExcluir} />}
       </div>
     </div>
   );

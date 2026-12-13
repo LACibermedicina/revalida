@@ -1,6 +1,7 @@
 // Podcast de estudo e Rádio Revalida (radIA.m3d): playlists com transcrição e áudio, posição salva, links para apps de podcast,
 // programa da rádio e pacote de exportação (pool). Sem voz do servidor, o navegador lê a transcrição em voz alta (SpeechSynthesis).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import BotaoIcone from './BotaoIcone.jsx';
 import './podcast.css';
 import Seletor from './Seletor.jsx';
 
@@ -73,7 +74,7 @@ function Player({ item, api, token, publico, aoFechar }) {
       ) : temVoz && texto ? (
         <div className="pc-voz">
           <p className="sub">Sem voz gerada no servidor: o navegador lê a transcrição em voz alta.</p>
-          <button type="button" className="botao" onClick={falando ? parar : ler}>{falando ? '■ Parar' : '▶ Ler em voz alta'}</button>
+          <BotaoIcone icone="falar" rotulo={falando ? 'Parar a leitura' : 'Ler em voz alta'} dica="Lê o roteiro em voz alta no navegador" destaque onClick={falando ? parar : ler} />
         </div>
       ) : <p className="sub">Este episódio só tem transcrição (seu navegador não tem leitura em voz alta).</p>}
       {texto && <details className="pc-transc"><summary>Transcrição</summary><p>{texto}</p></details>}
@@ -86,7 +87,7 @@ function LinhaLink({ rotulo, url, avisar }) {
   return (
     <label className="pc-linkbox"><span>{rotulo}</span>
       <input readOnly value={url} onFocus={(e) => e.target.select()} />
-      <button type="button" className="botao ghost" onClick={() => copiarTexto(url, avisar)}>Copiar</button>
+      <BotaoIcone icone="copiar" rotulo="Copiar" dica="Copia o endereço" tamanho="p" onClick={() => copiarTexto(url, avisar)} />
     </label>
   );
 }
@@ -107,14 +108,14 @@ function Mais({ item, playlists, atual, api, token, aoMudar }) {
               <LinhaLink rotulo="Página para ouvir" url={links.pagina} avisar={setAviso} />
               {item.tem_audio && <LinhaLink rotulo="MP3 (importar em outro app)" url={links.audio} avisar={setAviso} />}
               <LinhaLink rotulo="Transcrição (.txt)" url={links.transcricao} avisar={setAviso} />
-              <button type="button" className="botao ghost perigo" onClick={() => ligar(false)}>Desativar link</button>
+              <BotaoIcone icone="cadeado" rotulo="Desativar link" dica="O link deixa de funcionar na hora" tamanho="p" className="bi-perigo" onClick={() => ligar(false)} />
             </>)
-          : <button type="button" className="botao ghost" onClick={() => ligar(true)}>Criar link público do episódio</button>)}
+          : <BotaoIcone icone="liberar" rotulo="Criar link público do episódio" dica="Gera um link para qualquer pessoa ouvir sem conta" tamanho="p" onClick={() => ligar(true)} />)}
         {outras.length > 0 && (
           <div className="pc-linha">
             <Seletor value={dest} onChange={(e) => setDest(e.target.value)} aria-label="Playlist de destino"><option value="">Levar para a playlist…</option>{outras.map((p) => <option key={p.id} value={p.id}>{p.titulo}</option>)}</Seletor>
-            <button type="button" className="botao ghost" disabled={!dest} onClick={() => levar(false)}>Mover</button>
-            <button type="button" className="botao ghost" disabled={!dest} onClick={() => levar(true)}>Copiar</button>
+            <BotaoIcone icone="proximo" rotulo="Mover" dica="Leva o episódio para a playlist escolhida" tamanho="p" disabled={!dest} onClick={() => levar(false)} />
+            <BotaoIcone icone="copiar" rotulo="Copiar" dica="Copia o endereço" tamanho="p" disabled={!dest} onClick={() => levar(true)} />
           </div>)}
         {aviso && <p className="sub" role="status">{aviso}</p>}
       </div>
@@ -190,7 +191,7 @@ function MinhasPlaylists({ api, token, cfg, aoTocar }) {
         <form onSubmit={criar} className="pc-form">
           <label>Nova playlist<input value={np.titulo} onChange={(e) => setNp({ ...np, titulo: e.target.value })} maxLength={120} placeholder="Ex.: Urgências da semana" /></label>
           <label>Prompt de detalhamento (opcional)<textarea value={np.prompt} onChange={(e) => setNp({ ...np, prompt: e.target.value })} maxLength={1500} rows={3} placeholder="Ex.: tom de plantão, foco em conduta e dicas de prova" /></label>
-          <button className="botao" type="submit" disabled={np.titulo.trim().length < 2}>Criar playlist</button>
+          <BotaoIcone icone="mais" rotulo="Criar playlist" dica="Cria uma playlist nova" destaque type="submit" disabled={np.titulo.trim().length < 2} />
         </form>
       </aside>
       <section className="pc-main">
@@ -200,7 +201,7 @@ function MinhasPlaylists({ api, token, cfg, aoTocar }) {
             <h3>{det.titulo}</h3>
             {det.prompt && <p className="sub">Prompt: {det.prompt}</p>}
             {!cfg.tts && <p className="pc-aviso">O servidor não tem voz configurada: os episódios ficam com a transcrição e o navegador a lê em voz alta. Um administrador pode configurar a voz (TTS) para gerar áudio baixável.</p>}
-            {marcados.size > 0 && <div className="pc-agrupar"><span>{marcados.size} selecionado(s)</span><button type="button" className="botao" onClick={agrupar}>Agrupar em nova playlist</button><button type="button" className="botao ghost" onClick={() => setMarcados(new Set())}>Limpar</button></div>}
+            {marcados.size > 0 && <div className="pc-agrupar"><span>{marcados.size} selecionado(s)</span><BotaoIcone icone="cartoes" rotulo="Agrupar em nova playlist" dica="Copia os episódios marcados para uma playlist nova" destaque onClick={agrupar} /><button type="button" className="botao ghost" onClick={() => setMarcados(new Set())}>Limpar</button></div>}
             <Itens itens={det.itens} aoTocar={aoTocar} aoMudar={carregar} api={api} token={token} playlists={lista} atual={sel} marcados={marcados} alternar={alternar} />
             <form onSubmit={addItem} className="pc-form pc-novo">
               <h4>Novo episódio</h4>
@@ -212,18 +213,18 @@ function MinhasPlaylists({ api, token, cfg, aoTocar }) {
               <datalist id="pc-temas">{sugest.map((s) => <option key={s.id} value={s.nome} />)}</datalist>
               <label>Tópico específico (opcional)<input value={ne.topico} onChange={(e) => setNe({ ...ne, topico: e.target.value })} maxLength={160} placeholder="Ex.: sulfato de magnésio" /></label>
               <label>Prompt deste episódio (opcional)<textarea value={ne.prompt} onChange={(e) => setNe({ ...ne, prompt: e.target.value })} maxLength={1500} rows={2} /></label>
-              <button className="botao" type="submit" disabled={ocupado || ne.tema.trim().length < 2}>{ocupado ? 'Gerando… pode levar um minuto' : 'Gerar episódio'}</button>
+              <BotaoIcone icone="varinha" rotulo="Gerar episódio" dica="A IA escreve e grava o episódio" destaque textoOcupado="Gerando… pode levar um minuto" ocupado={ocupado} type="submit" disabled={ocupado || ne.tema.trim().length < 2} />
             </form>
             <div className="pc-links">
               <h4>Compartilhar esta playlist e ouvir em outro aplicativo</h4>
               <p className="sub">O link público (página para ouvir + RSS) deixa qualquer pessoa com o endereço ouvir ou assinar a playlist, sem conta. O link privado usa a sua credencial (renová-la revoga os links anteriores). Os áudios saem em MP3 padrão (mono, 44,1 kHz, 64 kbps, com tags) e o RSS segue o padrão de podcast: serve para importar em outras plataformas.</p>
               <div className="pc-linha">
-                <button type="button" className="botao ghost" onClick={linkPrivado}>Gerar link privado</button>
-                {det.publica ? <button type="button" className="botao ghost" onClick={() => publicar(false)}>Desligar link público</button> : <button type="button" className="botao ghost" onClick={() => publicar(true)}>Criar link público</button>}
+                <BotaoIcone icone="cadeado" rotulo="Gerar link privado" dica="Endereço só seu para o app de podcast (guarde como senha)" tamanho="p" onClick={linkPrivado} />
+                {det.publica ? <BotaoIcone icone="cadeado" rotulo="Desligar link público" dica="A playlist deixa de ser pública" tamanho="p" onClick={() => publicar(false)} /> : <BotaoIcone icone="liberar" rotulo="Criar link público" dica="Gera a página para ouvir e o RSS da playlist" tamanho="p" onClick={() => publicar(true)} />}
                 <button type="button" className="botao ghost perigo" onClick={async () => { if (window.confirm('Apagar a playlist e seus episódios?')) { await api(`/api/podcast/playlists/${sel}`, { metodo: 'DELETE', token }); setSel(null); setDet(null); await carregar(); } }}>Apagar playlist</button>
               </div>
               {det.publica && pub?.pagina && <div className="pc-pub"><LinhaLink rotulo="Página para ouvir (qualquer pessoa)" url={pub.pagina} avisar={setMsg} /><LinhaLink rotulo="RSS (apps de podcast)" url={pub.rss} avisar={setMsg} /></div>}
-              {feed && <div className="pc-feed"><code>{feed}</code><button type="button" className="botao" onClick={() => copiar(feed)}>Copiar</button></div>}
+              {feed && <div className="pc-feed"><code>{feed}</code><BotaoIcone icone="copiar" rotulo="Copiar" dica="Copia o endereço" destaque onClick={() => copiar(feed)} /></div>}
             </div>
           </>)}
       </section>
@@ -268,13 +269,13 @@ function Exportar({ api, token, cfg, usuario }) {
         <input value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Título do pacote (opcional)" maxLength={140} aria-label="Título do pacote" />
       </div>
       <ul className="pc-temas">{temas.map((t) => <li key={t.id}><label><input type="checkbox" checked={sel.includes(t.id)} onChange={(e) => setSel(e.target.checked ? [...sel, t.id].slice(0, 20) : sel.filter((x) => x !== t.id))} /> {t.nome} <span className="sub">{t.area}</span></label></li>)}</ul>
-      <button type="button" className="botao" disabled={!sel.length} onClick={enviar}>Enviar {sel.length || ''} tema(s) ao pool</button>
+      <BotaoIcone icone="enviar" rotulo={`Enviar ${sel.length || ""} tema(s) ao pool`} dica="Envia os temas marcados para a rádio" destaque disabled={!sel.length} onClick={enviar} />
       {msg && <p className="pc-msg" role="status">{msg}</p>}
       <h4>Pedidos (na ordem em que foram solicitados)</h4>
       {pool.pedidos.length === 0 ? <p className="sub">Nenhum pedido ainda.</p> : (
         <table className="pc-tab"><thead><tr><th>Solicitado em</th><th>Pacote</th><th>Itens</th><th>Situação</th><th /></tr></thead>
           <tbody>{pool.pedidos.map((p) => <tr key={p.id}><td>{data(p.solicitado_em)}</td><td>{p.titulo}</td><td>{p.itens}</td><td><span className={`pc-st ${p.status}`}>{STATUS_POOL[p.status]}</span>{p.erro && <div className="sub">{p.erro}</div>}{p.sincronizado_em && <div className="sub">em {data(p.sincronizado_em)}</div>}</td>
-            <td className="pc-acoes"><button type="button" className="botao ghost" onClick={() => baixar(p)}>Baixar pacote</button>{p.status !== 'sincronizado' && <button type="button" className="botao ghost perigo" onClick={async () => { await api(`/api/radia/pool/${p.id}`, { metodo: 'DELETE', token }).catch(() => {}); await carregar(); }}>Cancelar</button>}</td></tr>)}</tbody></table>)}
+            <td className="pc-acoes"><BotaoIcone icone="exportar" rotulo="Baixar pacote" dica="Baixa o pacote para a rádio" tamanho="p" onClick={() => baixar(p)} />{p.status !== 'sincronizado' && <button type="button" className="botao ghost perigo" onClick={async () => { await api(`/api/radia/pool/${p.id}`, { metodo: 'DELETE', token }).catch(() => {}); await carregar(); }}>Cancelar</button>}</td></tr>)}</tbody></table>)}
       {admin && <button type="button" className="botao ghost" disabled={!cfg.radia} onClick={async () => { try { const r = await api('/api/radia/sincronizar', { metodo: 'POST', token }); setMsg(`Sincronização: ${JSON.stringify(r)}`); await carregar(); } catch (e) { setMsg(e.message); } }}>Sincronizar agora (administração)</button>}
     </div>
   );

@@ -113,3 +113,26 @@
 @keyframes px-tremula{to{transform:skewY(-6deg) scaleX(.94)}}
 @keyframes px-recua{to{transform:translateX(-3px)}}
 @keyframes px-voa{to{transform:translate(3px,-3px) rotate(-4deg)}}
+
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-play{transform-origin:center;animation:px-pulsa .8s ease-in-out infinite}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-tampa{transform-origin:left bottom;animation:px-tampa .6s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-folha-sai{animation:px-ficha .7s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-falas path{transform-origin:left center;animation:px-marca .6s both}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-xis{transform-origin:center;animation:px-pop .6s ease-in-out}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-desce{animation:px-desce .7s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-sobe{animation:px-ficha .7s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-etiqueta{transform-origin:center;animation:px-pop .6s ease-in-out}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-carta1{transform-origin:bottom center;animation:px-aceno .6s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-continentes{animation:px-recua 1s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-marca-texto{transform-origin:left center;animation:px-marca .6s both}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-copia{animation:px-voa .6s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-entra{animation:px-entra .7s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-avanca{animation:px-entra .6s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-troca1{animation:px-entra .6s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-troca2{animation:px-recua .6s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-trava{animation:px-badalo .4s ease-in-out 2}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-alca{animation:px-ficha .6s ease-in-out infinite alternate}
+:is(button,a,[role=button]):is(:hover,:focus-visible) .pxi .px-m2{transform-origin:bottom center;animation:px-barra .6s .1s ease-in-out infinite alternate}
+@keyframes px-tampa{to{transform:rotate(-14deg) translateY(-2px)}}
+@keyframes px-desce{from{transform:translateY(-3px)}to{transform:translateY(2px)}}
+@keyframes px-entra{to{transform:translateX(3px)}}

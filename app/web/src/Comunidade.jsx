@@ -1,5 +1,6 @@
 // Comunidade: ciclo randômico (fila de disponibilidade), chamado público e segurança (bloqueio/denúncia).
 import React, { useCallback, useEffect, useState } from 'react';
+import BotaoIcone from './BotaoIcone.jsx';
 import { AcoesUsuario, Notificacoes, PainelSeguranca } from './Seguranca.jsx';
 import './social.css';
 import Seletor from './Seletor.jsx';
@@ -27,7 +28,7 @@ export function EsperaRandomica({ api, token, onPar, onCancelar, rotulo = 'Procu
     <div className="cm-espera" role="status" data-testid="espera-randomica">
       <span className="cm-pulso" aria-hidden="true" />
       <span>{rotulo}{info?.estado === 'pareado' ? ' Par encontrado!' : ''}</span>
-      <button type="button" className="btn mini" onClick={cancelar} data-testid="sair-da-fila">Sair da fila</button>
+      <BotaoIcone icone="recusar" rotulo="Sair da fila" dica="Deixa de estar disponível" tamanho="p" onClick={cancelar} data-testid="sair-da-fila" />
       {erro && <span className="aviso" role="alert">{erro}</span>}
     </div>
   );
@@ -51,7 +52,7 @@ function Randomico({ api, token, aoAbrirSala }) {
         <div className="acoes">
           <label className="campo" style={{ margin: 0 }}><span>Área (opcional)</span>
             <Seletor value={area} onChange={(e) => setArea(e.target.value)} data-testid="randomico-area"><option value="">Qualquer</option>{Object.entries(AREAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>
-          <button type="button" className="btn menta" onClick={entrar} data-testid="entrar-randomico">Estou disponível</button>
+          <BotaoIcone icone="play" rotulo="Estou disponível" dica="Entra na fila: o app sorteia parceiro, estação e funções" destaque onClick={entrar} data-testid="entrar-randomico" />
         </div>)}
       {erro && <p className="aviso" role="alert">{erro}</p>}
     </section>
@@ -82,7 +83,7 @@ function Chamados({ api, token, aoAbrirSala, usuario }) {
         <div className="acoes">
           <label className="campo" style={{ margin: 0 }}><span>Área</span><Seletor value={area} onChange={(e) => setArea(e.target.value)}><option value="">Qualquer</option>{Object.entries(AREAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>
           <label className="campo" style={{ margin: 0, flex: 1 }}><span>Mensagem (opcional)</span><input value={mensagem} maxLength={300} onChange={(e) => setMensagem(e.target.value)} data-testid="chamado-msg" /></label>
-          <button type="button" className="btn" onClick={abrir} data-testid="abrir-chamado">Abrir chamado</button>
+          <BotaoIcone icone="comunidade" rotulo="Abrir chamado" dica="Pede à comunidade um parceiro ou estações" onClick={abrir} data-testid="abrir-chamado" />
         </div>)}
       <h3 style={{ marginTop: 12 }}>Chamados abertos ({lista.length})</h3>
       {lista.length === 0 && <p className="sub">Nenhum chamado agora.</p>}

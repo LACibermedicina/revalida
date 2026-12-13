@@ -4,6 +4,7 @@
 import Baralho from './Baralho.jsx';
 import QuadroTema from './QuadroTema.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import BotaoIcone from './BotaoIcone.jsx';
 import { layout3D, projetar, escolherNo, faixaDesempenho } from './grafo3d.js';
 import { criarEntrada, estadoInicial, zoomEm, resetar } from './nav3d.js';
 import Mapa2D from './Mapa2D.jsx';
@@ -98,10 +99,10 @@ function Trilha({ token, api, aoCartoes, aoMapa, aoPraticar, aoTema }) {
             <p className="es-passo">{t.texto}</p>
             {t.alvos.length > 0 && <ul className="es-alvos">{t.alvos.map((a, i) => <li key={i}>{a}</li>)}</ul>}
             <div className="es-acoes">
-              <button className="btn mini menta" onClick={() => aoCartoes(t.id)}>Cartões</button>
+              <BotaoIcone icone="cartoes" rotulo="Cartões" dica="Estuda os cartões deste tema" tamanho="p" destaque onClick={() => aoCartoes(t.id)} />
               <button className="btn mini" data-testid="criar-card-argumento" disabled={criando === t.id} title="A IA cria cartões que aprofundam este argumento e os pontos em que você errou"
                 onClick={() => criarCards(t)}>{criando === t.id ? 'Criando…' : 'Criar card do argumento'}</button>
-              <button className="btn mini" onClick={() => aoMapa(t.id)}>Ver no mapa</button>
+              <BotaoIcone icone="globo" rotulo="Ver no mapa" dica="Mostra o tema no mapa e no fluxograma" tamanho="p" onClick={() => aoMapa(t.id)} />
               {t.estacoes.length > 0 && aoPraticar && <button className="btn mini" onClick={() => aoPraticar(t.estacoes[0].id)}>Praticar: {t.estacoes[0].titulo}</button>}
             </div>
             {avisoCard[t.id] && <p className="aviso" role="status">{avisoCard[t.id]}</p>}
@@ -249,7 +250,7 @@ function Mapa({ token, api, inicial, aoCartoes, aoPraticar }) {
         {est ? (
           <div className="mp-temas">
             {est.temas.map((t) => <button key={t.id} type="button" className="mp-tema" onClick={() => { setSel(t.id); setVista('fluxo'); }}><span aria-hidden="true">🧭</span>{t.nome}</button>)}
-            <button type="button" className="btn mini" onClick={() => setEstSel(null)}>‹ Outra estação</button>
+            <BotaoIcone icone="voltar" rotulo="Outra estação" dica="Escolher outra estação" tamanho="p" onClick={() => setEstSel(null)} />
           </div>
         ) : meus.length === 0 ? (
           <p className="mp-vazio">Seu mapa começa na primeira estação que você fizer. Os temas dela, e os ligados a eles, aparecem aqui.</p>
@@ -274,7 +275,7 @@ function Mapa({ token, api, inicial, aoCartoes, aoPraticar }) {
   return (
     <div className="mp" data-testid="mapa-tema">
       <div className="mp-topo">
-        <button type="button" className="btn mini" onClick={() => setSel(null)}>‹ Escolher outro tema</button>
+        <BotaoIcone icone="voltar" rotulo="Escolher outro tema" dica="Escolher outro tema desta estação" tamanho="p" onClick={() => setSel(null)} />
         <h3>{nomeTema(sel)}</h3>
         {estSel && <small className="sub">no contexto de: {meus.find((e) => e.estacao_id === estSel)?.titulo}</small>}
       </div>
@@ -313,7 +314,7 @@ function Biblioteca({ token, api, aoEstudar }) {
           {[['', 'Todos'], ['pendente', 'Pendentes'], ['executada', 'Executados']].map(([k, r]) => <button key={k} type="button" aria-pressed={estado === k} onClick={() => setEstado(k)}>{r}</button>)}
         </div>
       </div>
-      {d.pendentes > 0 && <button type="button" className="btn mini menta" onClick={aoEstudar}>Estudar os pendentes agora</button>}
+      {d.pendentes > 0 && <BotaoIcone icone="estudo" rotulo="Estudar os pendentes agora" dica="Revisa agora os cartões que venceram" tamanho="p" destaque onClick={aoEstudar} />}
       {d.estacoes.length === 0 && <p className="sub">Nada aqui ainda. Ao terminar uma estação, gere cartões dos pontos escolhidos ou da estação inteira na tela de análise.</p>}
       {d.estacoes.map((g) => (
         <section key={g.estacao_id} className="es-bloco" aria-label={g.titulo}>
@@ -425,7 +426,7 @@ function Erros({ token, api, aoAnalise }) {
         {exe.length === 0 && <p className="sub">Você ainda não tem estações finalizadas como candidato.</p>}
         {exe.slice(0, 8).map((x) => (
           <div key={x.id} className="es-linha"><span>{x.titulo} · {x.maximo > 0 && x.nota !== null ? `${Math.round((x.nota / x.maximo) * 100)}%` : '—'}{x.lacunas > 0 ? ` · ${x.lacunas} lacuna(s)` : ''}</span>
-            <span className="acoes"><button className="btn mini" onClick={() => setRev(x.id)}>Revisar</button>{aoAnalise && <button className="btn mini menta" onClick={() => aoAnalise(x.id)}>Ver análise</button>}</span></div>
+            <span className="acoes"><BotaoIcone icone="corrigir" rotulo="Revisar" dica="Registra o que faltou nesta estação" tamanho="p" onClick={() => setRev(x.id)} />{aoAnalise && <BotaoIcone icone="analise" rotulo="Ver análise" dica="Abre a análise completa da estação" tamanho="p" destaque onClick={() => aoAnalise(x.id)} />}</span></div>
         ))}
       </section>
       {des.length > 0 && <section className="es-bloco" aria-label="Desempenho por área"><h3>Por área</h3>{des.map((d) => <div key={d.area} className="es-linha"><span>{AREAS[d.area]}</span><span><Barra valor={d.percentual === null ? null : d.percentual / 100} /> {d.percentual ?? '—'}%</span></div>)}</section>}
@@ -478,7 +479,7 @@ function Revisao({ id, token, api, aoVoltar }) {
           )}
         </div>
       ))}
-      <button className="btn menta" disabled={ocupado} onClick={salvar}>Salvar lacunas</button>
+      <BotaoIcone icone="salvar" rotulo="Salvar lacunas" dica="Guarda os pontos que faltaram para revisar depois" destaque disabled={ocupado} onClick={salvar} />
       {msg && <p className="aviso" role="status">{msg}</p>}
     </section>
   );
@@ -515,7 +516,7 @@ function Diretrizes({ token, usuario, api }) {
           </div>
           <label className="campo"><span>Link (opcional)</span><input value={f.url} maxLength={400} onChange={set('url')} placeholder="https://…" /></label>
           <label className="campo"><span>Texto da diretriz</span><textarea style={{ minHeight: 180 }} value={f.texto} maxLength={60000} onChange={set('texto')} required placeholder="Cole aqui o trecho do protocolo que deve valer como norma." /></label>
-          <button className="btn menta">Cadastrar</button>
+          <BotaoIcone icone="mais" rotulo="Cadastrar" dica="Cadastra a diretriz" destaque />
         </form>
       ) : <p className="sub">Só moderação e administração cadastram diretrizes.</p>}
       {msg && <p className="aviso" role="status">{msg}</p>}
